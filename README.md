@@ -66,6 +66,20 @@ or thrifty vegetarian kitchen gets a real rotation instead of the same few dinne
 - **Users:** search, make admin, disable an account.
 - **Demo data:** three demo households with plans (Sam shares Maya's kitchen), so the Kitchen stats aren't empty; remove or reload it.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid extra for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and nothing about prices shows. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free:** The planner, No thanks swaps, Too tired tonight, the merged shopping list, cook steps, Send this week,
+  and joining someone else's shared kitchen.
+- **Paid:** **Share my kitchen**: starting a shared household (`Pages/Profile` `invite_button_click`,
+  `Pages/Shopping` `share_button_click`; server `Kitchen.get_invite` refuses for a solo kitchen without lifetime
+  access). Kitchens that are already shared keep working; joining stays free.
+- Buy: Profile -> Lifetime access (shown once the key is set). Admin -> Lifetime sales ($34): capture, cancel,
+  refund, give free, or switch the gate off. Code: `server_code/Lifetime.py`, `server_code/lifetime_config.py`, `client_code/lifetime.py`,
+  `client_code/Dialogs/LifetimeOffer`, `client_code/Dialogs/LifetimeSales` (shared files from APP_MAKER/template-forms).
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/topameal`.

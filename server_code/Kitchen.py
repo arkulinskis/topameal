@@ -25,6 +25,7 @@ import anvil.tables as tables
 
 from . import common as C
 from . import DemoData
+from . import Lifetime
 from . import Planner as P
 from . import Recipes as R
 
@@ -635,6 +636,8 @@ def get_invite(fresh=False):
     old link stops working (owner only)."""
     user = C.require_user()
     k = kitchen_row(user)
+    if not kitchen_dict(k, user)["shared"] and not Lifetime.unlocked(user):
+        return C.fail(Lifetime.LOCKED_MESSAGE)   # starting a shared kitchen = lifetime access (joining stays free)
     if fresh:
         if k["owner"] != user:
             return C.fail("Only %s can make a new link." % first_name(k["owner"]))

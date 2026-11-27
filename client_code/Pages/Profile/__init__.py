@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state, tm
+from ... import auth, lifetime, router, state, tm
 
 LIMITS = {"people": (1, 8), "nights": (2, 7)}
 
@@ -37,6 +37,7 @@ class Profile(ProfileTemplate):
         n["email_line"].textContent = (me.get("email") or "") + (" · member since " + joined if joined else "")
         self.name_box.text = me.get("name") or ""
         self.admin_link.visible = bool(me.get("is_admin"))
+        self.lifetime_link.visible = lifetime.gate_on()   # only once the Stripe key is set
 
     def _show_theme(self):
         t = state.theme()
@@ -154,6 +155,8 @@ class Profile(ProfileTemplate):
 
     @handle("invite_button", "click")
     def invite_button_click(self, **event_args):
+        if not self.k.get("shared") and not lifetime.gate("Share my kitchen"):   # joining an invite stays free
+            return
         from ...Dialogs.Invite import Invite
         alert(Invite(), buttons=[], role="app-dialog", dismissible=True)
 
@@ -189,6 +192,9 @@ class Profile(ProfileTemplate):
     def reset_button_click(self, **event_args):
         r = auth.reset(state.me()["email"])
         state.toast(r["message"], "ok")
+
+    def lifetime_click(self, event):
+        lifetime.offer()
 
     def feedback_click(self, event):
         state.feedback()

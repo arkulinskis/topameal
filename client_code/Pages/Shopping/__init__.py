@@ -3,7 +3,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ShoppingTemplate
-from ... import router, state, tm
+from ... import lifetime, router, state, tm
 
 
 class Shopping(ShoppingTemplate):
@@ -161,6 +161,8 @@ class Shopping(ShoppingTemplate):
 
     @handle("share_button", "click")
     def share_button_click(self, **event_args):
+        if not self.k.get("shared") and not lifetime.gate("Share my kitchen"):   # joining an invite stays free
+            return
         from ...Dialogs.Invite import Invite
         alert(Invite(), buttons=[], role="app-dialog", dismissible=True)
 
