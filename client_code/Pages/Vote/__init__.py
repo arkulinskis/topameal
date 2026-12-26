@@ -13,6 +13,7 @@ class Vote(VoteTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.dish_panel, "role", "list")
         self.code = args[0] if args else ""
         self.mine: list = []
         self.rows: dict = {}   # topper key -> its Items/VoteDish

@@ -268,7 +268,7 @@
     function tip(kinds, then) {
       var list = pieces.filter(function (p) { return p.mode === 'pan'; }), c = list.length, home = HOB.clone().setY(PANY), over = V(PLATE.x - 1.62, 1.5, PLATE.z - .25), color = wetColor(kinds);
       list.forEach(function (p, n) { p.to = moundSpot((n * 5) % c, c, p); });
-      run(.75, function (t) { var e = inout(t); pan.position.lerpVectors(home, over, e); pan.rotation.z = -.12 * e; });
+      run(.75, function (t) { var e = inout(t); pan.position.lerpVectors(home, over, e); pan.rotation.z = -.12 * e; grip.rotation.y = 2.2 - .72 * e; });
       run(.9, function (t) { pan.rotation.z = -.12 - 1.02 * inout(t); }, function () { if (then) then(); }, .7);
       if (color) {
         var w = plateWet = puddle(color, .93, .1); w.position.y = .6; w.scale.set(.01, 1, .01); plate.add(w); bend(w); var pw = wet; wet = null;
@@ -281,7 +281,7 @@
           b.copy(p.to).add(plate.position); p.m.position.lerpVectors(a, b, t); p.m.position.y += Math.sin(t * Math.PI) * .32; p.m.rotation.x = p.rest.x + (1 - t) * 3; p.m.rotation.z = p.rest.z + (1 - t) * 2;
         }, function () { p.mode = 'plate'; p.m.rotation.copy(p.rest); if (p.kind === 'spinach') p.m.rotation.x = p.rest.x; }, 1.05 + n / c * .6);
       });
-      run(.8, function (t) { var e = inout(t); pan.position.lerpVectors(over, home, e); pan.rotation.z = -1.14 * (1 - e); }, null, 2.35);
+      run(.8, function (t) { var e = inout(t); pan.position.lerpVectors(over, home, e); pan.rotation.z = -1.14 * (1 - e); grip.rotation.y = 1.48 + .72 * e; }, null, 2.35);
     }
     function bend(w) { var p = w.geometry.attributes.position; for (var i = 0; i < p.count; i++) { var r = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) * .5 + dome(r) - .55 + (r > .8 ? -.02 : 0)); } w.geometry.computeVertexNormals(); }
 
@@ -291,7 +291,7 @@
       run(.42, function (t) { plate.position.x = PLATE.x + 6 * t * t; }, function () {
         drop(gone); if (w) { plate.remove(w); trash(w); } if (wet) { pan.remove(wet); trash(wet); wet = null; }
         o.kinds.forEach(function (k) { if (LOOK[k] && !of(k).length) add(k); });
-        pan.position.copy(HOB).setY(PANY); pan.rotation.z = 0;
+        pan.position.copy(HOB).setY(PANY); pan.rotation.z = 0; grip.rotation.y = 2.2;
         setBase(b, true); run(.5, function (t) { plate.position.x = PLATE.x + 6 * (1 - ease(t)); }); if (then) then();
       });
       plate.position.x = x0;
@@ -326,6 +326,8 @@
     api.resize = function (w, h) {
       var a = w / h, c = ctx.camera;
       if (solo) { var k = a > 1.35 ? 1 : a > 1 ? 1.08 : 1.2; c.position.set(0, 5.7 * k, 6.1 * k); c.lookAt(-.12, .1, -.12); return; }
+      var head = o.head ? o.head() : 0; a = w / (h - head);   // head: extra px above the picture, so the pan has room to tip
+      c.setViewOffset(w, h - head, 0, -head, w, h);
       var d = Math.max(1, 1.52 / a); c.position.set(.35, 6.9 * d, 8.6 * d); c.lookAt(.32, .1, a < 1.7 && ctx.small ? .3 : .42);
     };
     if (!solo) { o.kinds.forEach(function (k) { if (LOOK[k]) add(k); }); setBase(o.base, true); }
@@ -349,7 +351,7 @@
     if (!root || root.__tn) return; root.__tn = true;
     var q = function (s) { return root.querySelector(s); }, all = function (s) { return [].slice.call(root.querySelectorAll(s)); };
     var puts = all('[data-put]'), kinds = puts.map(function (b) { return b.dataset.put; }), put = [], base = 'rice', not = [], a3 = null, busy = 0, dinner = null, host = q('[data-pan]');
-    var h = window.ND && ND.stage(host, { fov: 30, build: function (ctx) { a3 = scene(ctx, { kinds: kinds, base: base }); a3.pick = picked; put.forEach(function (k) { a3.put(k, true); }); a3.wet(put); return a3; } });
+    var h = window.ND && ND.stage(host, { fov: 30, build: function (ctx) { a3 = scene(ctx, { kinds: kinds, base: base, head: function () { return Math.max(0, -parseFloat(getComputedStyle(host).marginTop) || 0); } }); a3.pick = picked; put.forEach(function (k) { a3.put(k, true); }); a3.wet(put); return a3; } });
     function redraw() { if (h) h.redraw(); }
     function show() {
       puts.forEach(function (b) { b.setAttribute('aria-pressed', put.indexOf(b.dataset.put) >= 0 ? 'true' : 'false'); });

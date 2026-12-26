@@ -11,16 +11,16 @@ Topameal is a grocery-list maker for people with decision fatigue. It assumes yo
 Mom's rules, FAQ, and **Peek at a week**: a real sample plan + list for two, made on the spot, nothing saved.
 Sign-up with email and password or Google, a feedback form, and the Privacy & Terms page.
 
-**For members** (three tabs on a phone: This week, Shopping, You):
+**For members** (four tabs on a phone: This week, Shopping, Ask Mom, You):
 - **This week** (`#home`): made automatically on the first visit, with Mom's guesses (2 people, 4 dinners, comfortable
   budget) shown once with "That's right" / "Change". Mom's handwritten note greets you and says the one thing to do next.
   Before shopping: a "Go shopping, once" card. After: a **Tonight** card with "Let's cook" and **Too tired tonight**
   (the easiest dinner left, fewest dishes then quickest, moves to tonight; if what it bumps won't keep, Mom says freeze it).
   The dinners are listed most perishable first, each with base, minutes, dishes to wash, price tier ($ / $$ / $$$), and
   "Keeps N days" (before shopping) or "Cook by Thursday" (after). A freezer tip appears when a dinner is planned after its
-  meat would go off; "Past its best? Sniff test first" when it's late. Household favourites wear a little heart flag,
+  meat would go off; "Past its fridge days" when it's late (bin it, no sniff test). Household favourites wear a little heart flag,
   "A favourite".
-- **Send this week:** a button beside "Start a whole new week" opens the phone's share sheet (Copy on a computer) with
+- **Send this week:** on Ask Mom, beside "Start a whole new week"; it opens the phone's share sheet (Copy on a computer) with
   "My dinners this week, sorted by Topameal: ..." and a link `#week/<key>.<key>...`. Whoever opens it (no account
   needed) sees Mom's note ("Someone thinks you'd like this week"), the dinners, the totals and a short list summary.
   Visitors get **Cook this week** (sign up, then straight back); members get **Make this my week**: the sent dinners
@@ -48,10 +48,20 @@ Sign-up with email and password or Google, a feedback form, and the Privacy & Te
   few seconds while open and shows "Sam got it" (and a toast for new ones). The owner can remove people and make a new link;
   others can leave, which brings their own plan back. Up to 8 people. "Shared with …" shows on This week.
 - When every dinner is cooked: "You fed yourself all week" and **Plan next week** (avoids last week's dinners).
-  "Start a whole new week" at the bottom any time.
+  "Start a whole new week" is on Ask Mom any time.
 - **You** (`#profile`): Your kitchen (people 1-8, dinners 2-7, budget, things you don't eat: vegetarian, no pork/beef/
   chicken/fish/shellfish/dairy/nuts, nothing spicy; the "stopped suggesting" list with Bring back). Saving refits the
   current plan. Then name, appearance, password, privacy, sign out.
+
+**Ask Mom** (`#ask`, New Dawn, December 2026): everything that isn't the plan, one suggestion each, always a way to say no.
+- **What's left in the fridge?** (`#left`): tick it, get two dinners that finish it; things past their fridge days get "bin it", never "smell it".
+- **Everyone picks two** (`#votes`, public `#vote/<code>`): eight dinners, two taps, no account, no names; the votes fill the week.
+- **Sunday, 40 minutes** (`#sunday`): one big pan, the chopping and the sauces for this week's own dinners, in order. Two are free.
+- **Something on special?** (`#flyer`): tell Mom, she changes one dinner. No flyer is read anywhere.
+- **A week we liked** (`#weeks`): keep a week (two free), cook it again in one tap.
+- **Allergy lock** (`#lock`): one server check (`Allergens.py`, used by every route in `Planner.fits`): unknown = unsafe.
+- On **Shopping**: the list learns each shop's order from two trips ("My shop" corrects it). On **Cook**: Two plates and Hands-free steps.
+- **Sponsored** (`#sponsored`, Admin -> Sponsor): one labelled slot, off and invisible until an admin fills it in and switches it on.
 
 **The catalogue** (`server_code/Recipes.py`): 34 toppers (chicken, beef, pork, seafood, vegetarian), 62 groceries with aisle,
 keep-for days and "sum" or "one" (one jar covers the week), 3 bases. Shortcuts on purpose: jarred garlic, grated cheese,

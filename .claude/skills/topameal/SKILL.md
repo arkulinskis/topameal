@@ -132,7 +132,10 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
 
 ## Memory between weeks, sent weeks (2026-11-20)
 
-- **Send this week** (`Pages/Home.send_button_click`): link `#week/<key>.<key>...` (topper keys, max 7). `Pages/Week`
+- **Allergy lock**: never loosen it. Every dinner on every route goes through `Planner.fits` -> `Allergens.py`; an ingredient without a known answer counts as unsafe. A new topper or grocery needs its allergens there or `testing/test_server.py` fails.
+- **Nothing new on This week**: extras live on Ask Mom (`Pages/Ask`), one suggestion and a no.
+- **3D pan data**: after changing a topper's ingredients run `python tools/pan_data.py`.
+- **Send this week** (now a row on Ask Mom, `tm.py`): link `#week/<key>.<key>...` (topper keys, max 7). `Pages/Week`
   calls the public `peek_week(code)` (rate-limited 60/h; `_keys()` drops unknown keys and repeats, orders by
   perishability; signed in, each card gets `swap` = `_why_not()`), and `adopt_week(code, today)` makes it the plan
   (shares new_plan's 20/h limit; keeps the sent length; swaps what doesn't suit via `P.pick(keep=fit, exclude=swapped)`).

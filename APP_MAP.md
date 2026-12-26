@@ -26,6 +26,7 @@ around them with an offset instead of whole files.
 ## Notes
 
 <!-- NOTES: hand-written, kept when the map is regenerated -->
+- **Ask Mom round (New Dawn, 2026-12-26; map tables not regenerated yet)**: server `Extras.py` (every new callable), `Allergens.py` (the lock), `Plates.py`, `Stores.py`, `Prep.py`, `Match.py`; client Pages Ask, Left, Votes, Vote, Sunday, Flyer, Weeks, Lock, Sponsored; `theme/assets/tn-nd.js` (3D pan), `tn-hands.js` (hands-free), `tn.css`; tests `tools/ui/ask.js`.
 - **Sent weeks** `#week/<key>.<key>`: Pages/Week -> `peek_week` (public) / `adopt_week` in Kitchen.py; Home's "Send this week".
 - **Still at home**: `Planner.leftovers` + `Kitchen._home` (no columns: reads shopped weeks' `checked`); list aisle `home`.
 - **Favourites / Not again**: `rate_dinner` stores `verdict` inside `weeks.slots`; `_loved` feeds `P.pick(loved=)`; "nope" = never list.

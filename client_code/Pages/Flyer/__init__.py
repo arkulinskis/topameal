@@ -11,6 +11,7 @@ class Flyer(FlyerTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.dish_panel, "role", "list")
         self.picks, self.refused, self.r = [], [], {}
         self.answer_part.visible = False
         r = state.call("flyer_ideas", [], "", [], tm.today())

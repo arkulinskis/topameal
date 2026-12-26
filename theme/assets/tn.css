@@ -115,15 +115,15 @@
 
 /* the landing's first screen: words, a pan, and plain buttons that do the same as the pan */
 .lpc-root .tn-hero { padding: 26px 0 30px; }
-.lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "h cook" "t cook"; grid-template-rows: auto 1fr; gap: 0 36px; align-items: start; }
+.lpc-root .tn-hero.lp-hero .ui-wrap { grid-template-columns: minmax(0, .95fr) minmax(0, 1.1fr); grid-template-areas: "h cook" "t cook"; grid-template-rows: auto 1fr; gap: 0 36px; align-items: start; }
 .tn-hero-h { grid-area: h; padding-top: 34px; }
 .tn-hero-t { grid-area: t; }
 .tn-cook { grid-area: cook; min-width: 0; }
 .lpc-root .tn-hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); margin-bottom: 18px; }
 .lpc-root .tn-hero .lp-lead { margin-bottom: 22px; }
 .tn-free { margin: 14px 4px 0 !important; }
-.tn-pan { position: relative; height: clamp(300px, 46vh, 440px); min-height: 0; margin: 0 -10px; cursor: pointer; }
-.tn-pan .nd-still { position: absolute; inset: 0; display: grid; place-items: center; }
+.tn-pan { position: relative; --head: 54px; height: calc(clamp(300px, 46vh, 440px) + var(--head)); min-height: 0; margin: calc(-1 * var(--head)) -10px 0; cursor: pointer; }
+.tn-pan .nd-still { position: absolute; inset: var(--head) 0 0; display: grid; place-items: center; }
 .tn-pan.nd-on .nd-still, .tn-tpan.nd-on .nd-still { visibility: hidden; }
 .lpc-root .tn-pan .lp-art { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1 / .95; margin: 0; }
 .tn-say { font: 400 1.35rem/1.3 var(--font-hand); color: var(--c-accent-ink); margin: 0 0 10px !important; }
@@ -158,11 +158,11 @@
 
 @media (max-width: 860px) {
   .lpc-root .tn-hero { padding-top: 14px; }
-  .lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "cook" "t"; grid-template-rows: auto; }
+  .lpc-root .tn-hero.lp-hero .ui-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "cook" "t"; grid-template-rows: auto; }
   .tn-hero-h { padding-top: 0; }
   .lpc-root .tn-hero .lp-hand { margin-bottom: 2px; font-size: 1.25rem; }
   .lpc-root .tn-hero h1 { font-size: clamp(2.1rem, 9.4vw, 3.4rem); margin-bottom: 0; }
-  .tn-pan { height: min(64vw, 42vh); min-height: 230px; }
+  .tn-pan { --head: 26px; height: calc(max(230px, min(64vw, 42vh)) + var(--head)); }
   .tn-hero-t { margin-top: 30px; }
   .tn-qa { grid-template-columns: 1fr; }
 }

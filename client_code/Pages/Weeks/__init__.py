@@ -12,6 +12,7 @@ class Weeks(WeeksTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.dinner_panel, "role", "list")
         self.weeks, self.i, self.kept_now = [], 0, False
         r = state.call("good_weeks", tm.today())
         if r:

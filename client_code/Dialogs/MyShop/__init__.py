@@ -11,6 +11,7 @@ class MyShop(MyShopTemplate):
 
     def __init__(self, store=None, **properties):
         super().__init__(**properties)
+        state.set_attr(self.aisle_panel, "role", "list")
         self.last, self._busy = None, False
         state.set_control_attr(self.name_box, "aria-label", "This shop's name")
         state.set_control_attr(self.name_box, "maxlength", "30")

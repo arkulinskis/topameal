@@ -13,6 +13,7 @@ class Votes(VotesTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.lead_panel, "role", "list")
         self.b, self.timer = {}, None
         self._draw(state.call("my_ballot", tm.today()) or {"open": False})
 

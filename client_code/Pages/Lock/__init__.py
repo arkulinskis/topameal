@@ -11,6 +11,7 @@ class Lock(LockTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.lock_panel, "role", "list")
         self.picks: list = []
         state.set_control_attr(self.who_box, "autocomplete", "off")
         r = state.call("get_locks")

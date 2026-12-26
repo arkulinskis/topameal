@@ -14,6 +14,7 @@ class Left(LeftTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.dish_panel, "role", "list")
         self.have, self.refused, self.keys, self.frozen = [], [], [], []
         self.idea_part.visible = False
         self.rules_line.visible = False

@@ -13,6 +13,7 @@ class SponsorAdmin(SponsorAdminTemplate):
         self.d: dict = {}
         self.id, self.picks = None, []
         super().__init__(**properties)
+        state.set_attr(self.panel, "role", "list")
 
     def load(self, d=None):
         self.d = d or state.call("admin_sponsors") or {"sponsors": [], "kitchens": 0, "allergens": [], "groceries": []}

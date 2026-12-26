@@ -13,6 +13,7 @@ class Sunday(SundayTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        state.set_attr(self.night_panel, "role", "list")
         self.plan_part.visible = self.none_part.visible = False
         r = anvil.server.call("sunday", tm.today())
         if r.get("ok") is False:
