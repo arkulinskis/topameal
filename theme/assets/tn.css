@@ -12,7 +12,7 @@
 .ck-verdict { background: none; box-shadow: none; padding: 6px 0; }
 .sl-items { background: none; box-shadow: none; border-radius: 0; }
 .sl-item { padding-left: 4px; padding-right: 4px; border-bottom-color: var(--c-line); }
-.lp-faq details { background: none; box-shadow: none; border: 0; border-bottom: 1px solid var(--c-line); border-radius: 0; padding: 4px 2px; }
+.lpc-root .lp-faq details { background: none; box-shadow: none; border: 0; border-bottom: 1px solid var(--c-line); border-radius: 0; padding: 4px 2px; }
 .wk-with a { color: inherit; }
 
 /* pages under Ask Mom */
@@ -25,10 +25,11 @@
 .tn-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 18px; gap: 16px; align-items: center; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--c-line);
   background: none; color: var(--c-ink) !important; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--dur-fast) ease; }
 .tn-row > .ic:first-child { width: 24px; height: 24px; color: var(--c-primary); }
-.tn-row > .ic:last-child { color: var(--c-faint); }
+.tn-row > .ic:last-child { color: var(--c-faint); transform: rotate(-90deg); }
 .tn-row b { display: block; font: 500 1.2rem/1.25 var(--font-display); }
 .tn-row small { display: block; font-size: .95rem; color: var(--c-muted); margin-top: 2px; }
 @media (hover: hover) and (pointer: fine) { .tn-row:hover { background: var(--c-surface-2); } }
+.anvil-role-tn-big .anvil-role-kc-chip { display: flex; }
 .anvil-role-tn-big .anvil-role-kc-chip > button { min-height: 46px; padding: 10px 18px; font-size: 1.02rem; font-weight: 600; color: var(--c-ink); text-align: left; white-space: normal; }
 .anvil-role-tn-big .anvil-role-kc-chip.anvil-role-on > button { color: var(--c-brand-ink); }
 .tn-act { display: grid; gap: 10px; justify-items: center; margin: 30px 0 10px; }
@@ -114,7 +115,7 @@
 
 /* the landing's first screen: words, a pan, and plain buttons that do the same as the pan */
 .lpc-root .tn-hero { padding: 26px 0 30px; }
-.lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "h cook" "t cook"; gap: 0 36px; align-items: start; }
+.lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "h cook" "t cook"; grid-template-rows: auto 1fr; gap: 0 36px; align-items: start; }
 .tn-hero-h { grid-area: h; padding-top: 34px; }
 .tn-hero-t { grid-area: t; }
 .tn-cook { grid-area: cook; min-width: 0; }
@@ -154,15 +155,14 @@
 .tn-tpan { grid-area: 1 / 2 / 3 / 3; position: relative; height: 270px; min-height: 0; cursor: pointer; }
 .tn-tpan .nd-still { position: absolute; inset: 0; display: grid; place-items: center; }
 .tn-tpan .nd-still .ic { width: 96px; height: 96px; color: var(--c-primary); }
-.lpc-root .lpc-book .lp-feature { background: none; box-shadow: none; padding: 16px 0; border-radius: 0; }
 
 @media (max-width: 860px) {
   .lpc-root .tn-hero { padding-top: 14px; }
-  .lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "cook" "t"; }
+  .lpc-root .tn-hero .ui-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "cook" "t"; grid-template-rows: auto; }
   .tn-hero-h { padding-top: 0; }
   .lpc-root .tn-hero .lp-hand { margin-bottom: 2px; font-size: 1.25rem; }
   .lpc-root .tn-hero h1 { font-size: clamp(2.1rem, 9.4vw, 3.4rem); margin-bottom: 0; }
-  .tn-pan { height: min(74vw, 42vh); min-height: 250px; }
+  .tn-pan { height: min(64vw, 42vh); min-height: 230px; }
   .tn-hero-t { margin-top: 30px; }
   .tn-qa { grid-template-columns: 1fr; }
 }
@@ -173,3 +173,8 @@
   .tn-tonight .top, .tn-tonight > .ui-row, .tn-tpan { grid-area: auto; }
   .tn-tpan { height: 200px; }
 }
+p.sl-home[class] > span { min-width: 0; }
+.sl-home:has(> .ic-lock) { flex-wrap: nowrap; align-items: flex-start; }
+.sl-home > .ic-lock { margin-top: 4px; }
+.lpc-root .ytp .ytp-sub, .lpc-root .ytp .ytp-note { opacity: 1; color: var(--c-muted); }
+.lpc-root .ytp .ytp-yt { padding: 4px 0; }

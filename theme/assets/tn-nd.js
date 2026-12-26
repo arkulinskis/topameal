@@ -146,7 +146,7 @@
     pan.add(drops); drops.frustumCulled = false;
 
     /* --- the plate with rice, pasta or potatoes */
-    var plate = new T.Group(), china = new T.MeshPhysicalMaterial({ color: '#ffffff', emissive: '#55524a', emissiveIntensity: .55, roughness: .28, clearcoat: .7, clearcoatRoughness: .2, side: T.DoubleSide }), mound = null;
+    var plate = new T.Group(), china = new T.MeshPhysicalMaterial({ color: '#ffffff', emissive: '#8a867c', emissiveIntensity: .6, roughness: .28, clearcoat: .7, clearcoatRoughness: .2, side: T.DoubleSide }), mound = null;
     if (!solo) {
       var pp = [[0, 0], [.92, 0], [1.02, .03], [1.5, .17], [1.53, .19], [1.52, .15], [1, -.03], [.9, -.06], [0, -.06]].map(function (p) { return new T.Vector2(p[0], p[1]); });
       var dish = new T.Mesh(new T.LatheGeometry(pp, 72), china); dish.castShadow = dish.receiveShadow = true; plate.add(dish);
@@ -170,7 +170,7 @@
         m = new T.InstancedMesh(lump(new T.SphereGeometry(.27, 22, 16), .08, 2), mat, n);
         for (k = 0; k < n; k++) { r = k < 9 ? .72 : k < 15 ? .4 : .1; a = k * 2.39996; e.set(rnd() * 6, rnd() * 6, rnd() * 6); q.setFromEuler(e); M4.compose(V(Math.cos(a) * r, k < 9 ? .16 : k < 15 ? .3 : .44, Math.sin(a) * r), q, V(1.15, .82, .9)); m.setMatrixAt(k, M4); m.setColorAt(k, c.set(['#e9bd62', '#f0cd7c', '#d9a448'][k % 3])); }
       }
-      m.castShadow = m.receiveShadow = true; g.add(m); return g;
+      m.castShadow = b === 'potatoes'; m.receiveShadow = b !== 'rice'; g.add(m); return g;
     }
     function setBase(b, quick) {
       if (solo || (mound && mound.userData.b === b)) return;
@@ -325,8 +325,8 @@
     };
     api.resize = function (w, h) {
       var a = w / h, c = ctx.camera;
-      if (solo) { var k = a > 1.35 ? 1 : a > 1 ? 1.08 : 1.2; c.position.set(.15, 5.1 * k, 5.4 * k); c.lookAt(-.3, .1, -.05); return; }
-      var d = Math.max(1, 1.52 / a); c.position.set(.35, 6.9 * d, 8.6 * d); c.lookAt(.32, .1, .42);
+      if (solo) { var k = a > 1.35 ? 1 : a > 1 ? 1.08 : 1.2; c.position.set(0, 5.7 * k, 6.1 * k); c.lookAt(-.12, .1, -.12); return; }
+      var d = Math.max(1, 1.52 / a); c.position.set(.35, 6.9 * d, 8.6 * d); c.lookAt(.32, .1, a < 1.7 && ctx.small ? .3 : .42);
     };
     if (!solo) { o.kinds.forEach(function (k) { if (LOOK[k]) add(k); }); setBase(o.base, true); }
     else { o.put.forEach(function (k) { if (LOOK[k]) throwIn(fresh(k)); }); setWet(o.put); }
@@ -357,7 +357,7 @@
       q('[data-tip]').textContent = 'Tip it over the ' + base;
       q('[data-tip]').disabled = !put.length;
       root.classList.toggle('is-named', !!dinner);
-      if (!dinner) q('[data-say]').textContent = !put.length ? 'What have you got? Tap it into the pan.' : put.length < 2 ? 'Good. One more thing?' : 'Lovely. Now tip it over your ' + base + '.';
+      if (!dinner) q('[data-say]').textContent = !put.length ? 'What have you got? Tap it in.' : put.length < 2 ? 'Good. One more thing?' : 'Lovely. Now tip it over your ' + base + '.';
     }
     function picked(obj) { var w = obj.userData.what; if (w === 'pan') { put.length && !dinner ? tip() : a3.toss(); } else if (w === 'plate') { if (!dinner && put.length) tip(); } else if (kinds.indexOf(w) >= 0) toggle(w); }
     function toggle(k) {

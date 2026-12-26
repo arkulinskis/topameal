@@ -1,5 +1,6 @@
 import anvil.server
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import SundayTemplate
 from ... import lifetime, router, state, tm
@@ -18,7 +19,7 @@ class Sunday(SundayTemplate):
             self.none_part.visible = True
             if r.get("paid"):
                 self.note.say(["You've had your free Sundays, love.", "The rest come with the one-time unlock. Everything else stays as it is."])
-                lifetime.offer(r["paid"])
+                window.setTimeout(lambda: lifetime.offer(r["paid"]), 60)   # once this page is up: a dialog opened here would hold it back
             else:
                 self.note.say([r.get("error") or "That didn't work."])
             return
@@ -28,6 +29,7 @@ class Sunday(SundayTemplate):
             self.none_part.visible = True
             return
         self.plan_part.visible = True
+        state.set_attr(self.step_panel, "role", "list")
         self.shop_line.visible = not r["shopped"]
         saved = sum([x["saves"] for x in p["nights"]])
         self.note.say(["%d minutes now, love. About %d you won't need on the nights." % (p["minutes"], saved),

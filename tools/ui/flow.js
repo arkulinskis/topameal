@@ -52,7 +52,7 @@
     await page('#landing', () => $('.lp-hero'), 'landing');
     ok($('.lp-hero a[href="#auth/signup"]') && $('.lp-art svg'), 'landing: hero with the pan picture and a sign-up link');
     ok($('.ui-header .ui-btn.primary'), 'landing: Get started in the header');
-    ok($('.ytf [aria-label^="Play the Topameal video"]') && $('.ytf a[href*="youtube.com/watch?v=Eex4sJbZDNg"]'), 'landing: the Watch section');
+    ok($('.ytf [aria-label^="Play the Topameal video"]') && $('.ytp a.ytp-yt[href*="youtu"]'), 'landing: the Watch section');
     ok($('.ui-footer [data-prepsto-open][href*="kpx5ewp"]') && $('.ui-footer [data-lk-open]') && $('.ui-footer a[href="https://arkvital.com"]') && $('.ui-footer a[href="https://addanapp.com"]'),
       'footer: Submit feedback, Privacy & Terms, arkvital.com, addanapp.com');
     await click('.anvil-role-ic-pan button', 'Peek at a week');

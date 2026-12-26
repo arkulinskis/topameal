@@ -117,7 +117,7 @@ class Cook(CookTemplate):
     def _draw_end(self):
         d = self.d
         self.cookby.visible = bool(d["cook_by"]) and not d["cooked"]
-        self.dom_nodes["cookby_text"].textContent = "Cook by " + tm.day(d["cook_by"]) if d["cook_by"] else ""
+        self.dom_nodes["cookby_text"].textContent = ("Cook it today" if tm.days_from(d["cook_by"]) <= 0 else "Cook by " + tm.day(d["cook_by"])) if d["cook_by"] else ""
         self.end_off.visible = not d["in_plan"]
         self.end_done.visible = bool(d["in_plan"] and d["cooked"])
         self.end_todo.visible = bool(d["in_plan"] and not d["cooked"])
