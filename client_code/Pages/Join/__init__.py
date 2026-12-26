@@ -34,6 +34,8 @@ class Join(JoinTemplate):
         self.note.say(["%s's asked you to share dinners with them." % name,
                        "One plan, one shopping list, and whoever is at the shop ticks things off. Fewer arguments about dinner."])
         self.people.people = [{"name": x} for x in d["names"]]
+        self.brings_line.visible = bool(d.get("brings"))
+        self.dom_nodes["brings_text"].textContent = "Your allergy lock comes with you (%s): everyone in that kitchen will see it, and the plan will follow it." % tm.lower(d.get("brings") or [])
         self.full_part.visible = bool(d.get("full"))
         self.dom_nodes["full_text"].textContent = "This kitchen is full. Ask %s to make some room." % name
         self.join_part.visible = bool(me) and not d.get("full")

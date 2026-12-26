@@ -14,6 +14,7 @@
       <p class="sl-with" anvil:name="with_line"><span class="live" aria-hidden="true"></span><span anvil:dom-node="with_text"></span></p>
       <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
       <p class="sl-home"><b>Already at home:</b> <span anvil:dom-node="home_text"></span> I'm assuming.</p>
+      <p class="sl-home" anvil:name="lock_line"><i class="ic ic-lock"></i><span><b anvil:dom-node="lock_text"></b> Nothing here should have it, but packets can: read every label.</span></p>
 
       <div class="ui-empty" anvil:name="empty_part">
         <i class="ic ic-cart"></i>
@@ -30,6 +31,7 @@
           </div>
           <div class="bar" role="progressbar" aria-label="In the basket" aria-valuemin="0" anvil:dom-node="bar_box"><i anvil:dom-node="bar"></i></div>
         </div>
+        <p class="tn-shopline"><button type="button" anvil:on-dom:click="self.shop_click"><i class="ic ic-map"></i><span anvil:dom-node="shop_text"></span></button></p>
         <anvil-component type="RepeatingPanel" name="aisle_panel" prop:item_template="Topameal.Items.Aisle"></anvil-component>
         <div class="sl-done" anvil:name="done_shopped">
           <p class="muted">Shopping done. Every dinner now has a cook-by day.</p>

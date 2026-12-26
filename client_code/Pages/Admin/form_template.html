@@ -5,6 +5,7 @@
       <nav class="ui-tabs">
         <a href="#admin/overview" anvil:name="tab_overview"><i class="ic ic-grid"></i>Overview</a>
         <a href="#admin/kitchen" anvil:name="tab_kitchen"><i class="ic ic-heart"></i>Kitchen</a>
+        <a href="#admin/sponsor" anvil:name="tab_sponsor"><i class="ic ic-star"></i>Sponsor</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
@@ -19,6 +20,7 @@
           <a class="ui-card ui-stat ad-stat" href="#admin/kitchen"><anvil-component type="Label" name="s_cooked" prop:role='["stat-num"]'></anvil-component><span>dinners cooked</span></a>
         </div>
         <anvil-component type="Label" name="demo_line" prop:role='["fine-print", "ad-demo-line"]'></anvil-component>
+        <p class="tn-sales"><anvil-component type="Button" name="lifetime_button" prop:text="Lifetime sales ($9)" prop:role='["btn"]'></anvil-component></p>
       </div>
 
       <div anvil:name="kitchen_part">
@@ -34,6 +36,10 @@
           <div class="ad-table ad-tp-head"><b>Topper</b><b>Planned</b><b>No</b><b>Cooked</b></div>
           <anvil-component type="RepeatingPanel" name="topper_panel" prop:item_template="Topameal.Items.TopperRow"></anvil-component>
         </div>
+      </div>
+
+      <div anvil:name="sponsor_part">
+        <anvil-component type="Topameal.Components.SponsorAdmin" name="sponsor_admin"></anvil-component>
       </div>
 
       <div anvil:name="feedback_part">

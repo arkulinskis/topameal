@@ -711,6 +711,11 @@ if "legal_server" in M:
     ok(call("legal_accept", st["version"], "signup"))
     assert ana["legal_source"] == "signup" and call("legal_state")["accepted_version"] == st["version"]
 
+# ---------------------------------------------------------------------------------- the frying pan's dinners (tn-nd.js) are the cookbook's
+sys.path.insert(0, str(PROJECT / "tools"))
+import pan_data  # noqa: E402
+assert pan_data.line(M["Recipes"]) in pan_data.JS.read_text(encoding="utf-8"), "recipes changed: run python tools/pan_data.py, then python tools/assets.py"
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "sample_week", "peek_week", "peek_invite", "get_ballot", "cast_vote", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm"}

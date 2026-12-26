@@ -1,0 +1,32 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>Allergy lock</h1>
+      <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+
+      <div anvil:name="on_part">
+        <h2 class="tn-h">Locked now</h2>
+        <anvil-component type="RepeatingPanel" name="lock_panel" prop:item_template="Topameal.Items.LockRow" prop:role='["tn-list"]'></anvil-component>
+        <p class="tn-warn" anvil:name="few_line"><i class="ic ic-info"></i><span anvil:dom-node="few_text"></span></p>
+      </div>
+
+      <h2 class="tn-h" anvil:dom-node="add_title"></h2>
+      <anvil-component type="RepeatingPanel" name="main_panel" prop:item_template="Topameal.Items.Tap" prop:role='["kc-avoid", "tn-big"]'></anvil-component>
+      <div class="tn-two">
+        <label class="ui-field"><span>Something else</span><anvil-component type="DropDown" name="more_box"></anvil-component></label>
+        <label class="ui-field"><span>Who is it for? <em>(if you like)</em></span><anvil-component type="TextBox" name="who_box" prop:placeholder="a first name"></anvil-component></label>
+      </div>
+      <p class="small muted">Not in the list? Then I don't know it well enough to lock it, and I won't pretend to.</p>
+      <div class="tn-act">
+        <anvil-component type="Button" name="add_button" prop:text="Lock it" prop:role='["btn", "btn-primary", "btn-lg", "ic-lock"]'></anvil-component>
+      </div>
+
+      <div class="tn-foot">
+        <p><b>What it does:</b> every dinner, swap, vote, special and repeated week goes through this lock. If I'm not sure what's in something, I treat it as if it had it. The lock belongs to the whole kitchen.</p>
+        <p><b>What it can't do:</b> read a packet. "May contain" is only on the label, and makers change recipes. Read every label, every time. This is not medical advice, and I can't promise a dinner is safe.</p>
+        <p class="small">The 14 allergens are the ones shops in the <a href="https://www.legislation.gov.uk/eur/2011/1169/annex/II" target="_blank" rel="noopener">EU and UK</a> must declare; <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/food-allergies-intolerances.html" target="_blank" rel="noopener">Canada's list</a> is covered by them.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

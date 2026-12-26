@@ -1,0 +1,17 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <div class="ui-empty" anvil:name="none_part"><i class="ic ic-pan"></i><h1 class="ck-missing-h">Nothing here right now</h1><p>Mom's own dinners are where they always are.</p><a class="ui-btn" href="#home">This week</a></div>
+      <div anvil:name="body">
+        <p><span class="tn-ad">Sponsored</span></p>
+        <h1 anvil:dom-node="title"></h1>
+        <p class="tn-lead" anvil:dom-node="line"></p>
+        <p class="tn-warn"><i class="ic ic-info"></i><span anvil:dom-node="allergens"></span></p>
+        <anvil-component type="RepeatingPanel" name="recipe_panel" prop:item_template="Topameal.Items.SponsorRecipe"></anvil-component>
+        <p anvil:name="link_line"><a target="_blank" rel="noopener sponsored" href="#sponsored" anvil:dom-node="link"></a></p>
+        <div class="tn-foot"><p>This company paid to be on this page. Mom didn't choose it: it never goes on your week or your list by itself, and nobody is told that you looked.</p></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

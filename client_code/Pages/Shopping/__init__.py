@@ -8,7 +8,8 @@ from ... import router, state, tm
 
 class Shopping(ShoppingTemplate):
     """#list ("Shopping", Operate): the week's list, merged and grouped in the order you walk the shop
-    (Items/Aisle > Items/ShopItem). Ticks save quietly (set_checked); Copy list; Share opens Dialogs/Invite; "I've done
+    (Items/Aisle > Items/ShopItem). Ticks save quietly (set_checked); Copy list; the shop line opens Dialogs/MyShop (which shop, its
+    learned order: ticking is the learning); Share opens Dialogs/Invite; "I've done
     the shopping" starts the cook-by days. In a shared kitchen the page checks other people's ticks every 6 s
     (get_ticks, quiet) and updates the rows in place, with "Sam got it".
     Server: get_week, set_checked, set_shopped, get_ticks (server_code/Kitchen.py)."""
@@ -59,6 +60,10 @@ class Shopping(ShoppingTemplate):
             lines.append("Roughly a %s week. Don't buy anything that's not on here." % t["tier_label"].lower())
         self.note.say(lines)
         n["home_text"].textContent = tm.words(w["at_home"]) + "."
+        self.lock_line.visible = bool(w.get("lock"))
+        n["lock_text"].textContent = "Allergy lock: %s." % tm.lower(w.get("lock") or [])
+        st = w["store"]
+        n["shop_text"].textContent = (st["name"] + ", in your order") if st["learned"] else st["name"] + (", learning the way round" if st["trips"] else "")
         has = lst["total"] > 0
         self.empty_part.visible = not has
         self.list_part.visible = has
@@ -159,6 +164,13 @@ class Shopping(ShoppingTemplate):
 
         tm.copy_text(text, lambda: state.toast("Copied. Paste it anywhere, or send it to whoever's shopping.", "ok"), fallback)
 
+    def shop_click(self, event):
+        from ...Dialogs.MyShop import MyShop
+        dlg = MyShop(store=self.w["store"])
+        alert(dlg, buttons=[], role="app-dialog", dismissible=True)
+        if dlg.last:
+            self._take(dlg.last)
+
     @handle("share_button", "click")
     def share_button_click(self, **event_args):
         from ...Dialogs.Invite import Invite
@@ -166,8 +178,14 @@ class Shopping(ShoppingTemplate):
 
     @handle("shopped_button", "click")
     def shopped_button_click(self, **event_args):
-        if state.call("set_shopped", True, tm.today()):
-            state.toast("Well done, love. Fridge things in the fridge, then sit down.", "ok")
+        r = state.call("set_shopped", True, tm.today())
+        if r:
+            st, learned = r["week"]["store"], r.get("learned")
+            if learned and learned == st["needed"]:
+                extra = " I know the way round %s now." % ("your shop" if st["name"] == "My usual shop" else st["name"])
+            else:
+                extra = ""
+            state.toast("Well done, love. Fridge things in the fridge, then sit down." + extra, "ok")
             router.go("home")
 
     @handle("unshop_button", "click")

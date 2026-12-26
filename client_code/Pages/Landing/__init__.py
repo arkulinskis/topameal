@@ -1,7 +1,9 @@
 from anvil import *
 
 from ._anvil_designer import LandingTemplate
-from ... import router, state
+from anvil.js import window
+
+from ... import lifetime, router, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "dub_x4BWscM"
@@ -10,8 +12,8 @@ YT_HOWTO = "2NWiwSbxR4Y"
 
 
 class Landing(LandingTemplate):
-    """#landing (Persuade): the rolling-cover hero on Mom's gingham cloth (the pan changes dish with the headline; the
-    picture is static SVG in the template), the Watch section (the YouTube video), how it works, the rules, questions
+    """#landing (Persuade): the first screen is a frying pan to play with (theme/assets/tn-nd.js: tap things in, tip it over
+    rice, pasta or potatoes, Mom names a real dinner; the buttons work without the picture too), then the Watch section (the YouTube video), how it works, the rules, questions
     and the closing band. "Peek at a week" opens Dialogs/Peek (sample_week, nothing saved). Copy lives in the template."""
 
     def __init__(self, args=(), **properties):
@@ -21,6 +23,10 @@ class Landing(LandingTemplate):
         self.member_cta.visible = bool(me)
         self.band_guest.visible = not me
         self.band_member.visible = bool(me)
+        self.price_line.visible = lifetime.gate_on()
+        if lifetime.gate_on():
+            self.dom_nodes["price_text"].textContent = ("More than two Sunday plans, more than two kept weeks or more than one shop: that's $%g, once, "
+                                                        "for the whole kitchen." % lifetime.status().get("price", 9))
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
 
@@ -42,3 +48,9 @@ class Landing(LandingTemplate):
         from ...Dialogs.Peek import Peek
         if alert(Peek(), buttons=[], role="app-dialog", dismissible=True) == "signup":
             router.go("auth", "signup")
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        kit = getattr(window, "TNPan", None)
+        if kit is not None:
+            kit.landing(self.dom_nodes["cook"])

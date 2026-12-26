@@ -1,0 +1,30 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>Everyone picks two</h1>
+      <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+
+      <div class="tn-act" anvil:name="start_part">
+        <anvil-component type="Button" name="start_button" prop:text="Ask the family" prop:role='["btn", "btn-primary", "btn-lg", "ic-heart"]'></anvil-component>
+      </div>
+
+      <div anvil:name="open_part">
+        <p class="tn-count" aria-live="polite" anvil:dom-node="count"></p>
+        <div class="tn-act">
+          <a class="ui-btn primary lg" href="#vote" anvil:dom-node="here"><i class="ic ic-heart"></i>Vote on this phone, then pass it on</a>
+          <anvil-component type="Button" name="send_button" prop:text="Send the link instead" prop:role='["btn", "ic-share"]'></anvil-component>
+        </div>
+        <div anvil:name="lead_part">
+          <h2 class="tn-h">So far</h2>
+          <anvil-component type="RepeatingPanel" name="lead_panel" prop:item_template="Topameal.Items.Line" prop:role='["tn-list"]'></anvil-component>
+          <div class="tn-act">
+            <anvil-component type="Button" name="use_button" prop:text="That's our week" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+          </div>
+        </div>
+        <p class="tn-quiet"><anvil-component type="Button" name="again_button" prop:text="Start over with other dinners" prop:role='["btn", "btn-ghost", "btn-sm", "ic-refresh"]'></anvil-component></p>
+      </div>
+      <div class="tn-foot"><p>Votes have no names on them: I only keep the count, so nobody can be told off for not voting. The link shows dinners, nothing about your kitchen, and stops after a week. A dinner your allergy lock stops is never on it.</p></div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -10,6 +10,13 @@
         <a class="ui-btn" href="#home">Back to this week</a>
       </div>
 
+      <div class="ui-empty" anvil:name="locked_part">
+        <i class="ic ic-lock"></i>
+        <h1 class="ck-missing-h" anvil:dom-node="locked_title"></h1>
+        <p anvil:dom-node="locked_text"></p>
+        <a class="ui-btn" href="#home">Back to this week</a>
+      </div>
+
       <div anvil:name="body">
         <div class="ck-title">
           <span class="tm-base big" anvil:dom-node="base"></span>
@@ -22,6 +29,8 @@
         </div>
         <p anvil:name="cookby"><span class="tm-flag cook"><i class="ic ic-clock"></i><span anvil:dom-node="cookby_text"></span></span></p>
 
+        <p class="tn-warn" anvil:name="lock_line"><i class="ic ic-lock"></i><span anvil:dom-node="lock_text"></span></p>
+
         <section class="ck-box">
           <h2><i class="ic ic-bubbles"></i><span anvil:dom-node="dishes_title"></span></h2>
           <anvil-component type="RepeatingPanel" name="dish_panel" prop:item_template="Topameal.Items.Pill" prop:role='["ck-dishes"]'></anvil-component>
@@ -31,8 +40,16 @@
           <anvil-component type="RepeatingPanel" name="ing_panel" prop:item_template="Topameal.Items.Ingredient" prop:role='["ck-ing"]'></anvil-component>
         </section>
         <section class="ck-box">
-          <h2><i class="ic ic-pan"></i>Steps</h2>
+          <div class="tn-stephead">
+            <h2><i class="ic ic-pan"></i>Steps</h2>
+            <div class="ui-row">
+              <anvil-component type="Button" name="plates_button" prop:text="Two plates" prop:role='["btn", "btn-sm", "ic-users"]'></anvil-component>
+              <anvil-component type="Button" name="hands_button" prop:text="Hands-free" prop:role='["btn", "btn-sm", "ic-volume"]'></anvil-component>
+            </div>
+          </div>
+          <p class="small muted" anvil:name="plates_line"><span anvil:dom-node="plates_text"></span></p>
           <anvil-component type="RepeatingPanel" name="step_panel" prop:item_template="Topameal.Items.Step" prop:role='["ck-steps"]'></anvil-component>
+          <p class="tn-done" anvil:name="safe_line"><i class="ic ic-check"></i><span anvil:dom-node="safe_text"></span></p>
           <p class="ck-hint">Tap a step when it's done.</p>
         </section>
 
@@ -56,6 +73,7 @@
                 <anvil-component type="Button" name="undo_button" prop:text="Undo" prop:role='["btn", "btn-ghost", "btn-sm", "ic-undo"]'></anvil-component>
               </div>
             </section>
+            <anvil-component type="Button" name="keep_button" prop:text="A good week? Keep all of it" prop:role='["btn", "btn-ghost", "btn-sm", "ic-heart"]'></anvil-component>
             <a class="ui-btn primary lg" href="#home">Back to this week</a>
             <anvil-component type="Button" name="uncook_button" prop:text="Actually, not yet" prop:role='["btn", "btn-ghost", "btn-sm", "ic-undo"]'></anvil-component>
           </div>

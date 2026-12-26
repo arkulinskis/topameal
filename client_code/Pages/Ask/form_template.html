@@ -1,0 +1,30 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <h1 class="ui-sr">Ask Mom</h1>
+      <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+
+      <h2 class="tn-h">Tonight</h2>
+      <div class="tn-rows">
+        <a class="tn-row" href="#left"><i class="ic ic-fridge"></i><span><b>What's left in the fridge?</b><small>Tick it. I'll give you two dinners.</small></span><i class="ic ic-chevron"></i></a>
+      </div>
+
+      <h2 class="tn-h">This week</h2>
+      <div class="tn-rows">
+        <a class="tn-row" href="#votes"><i class="ic ic-users"></i><span><b>Everyone picks two</b><small anvil:dom-node="votes_text"></small></span><i class="ic ic-chevron"></i></a>
+        <a class="tn-row" href="#sunday"><i class="ic ic-clock"></i><span><b>Sunday, 40 minutes</b><small>Cook once, and the week is nearly done.</small></span><i class="ic ic-chevron"></i></a>
+        <a class="tn-row" href="#flyer"><i class="ic ic-star"></i><span><b>Something on special?</b><small>Tell me what. I'll change one dinner.</small></span><i class="ic ic-chevron"></i></a>
+        <a class="tn-row" href="#weeks"><i class="ic ic-heart"></i><span><b>A week we liked</b><small>The good ones, again, in one tap.</small></span><i class="ic ic-chevron"></i></a>
+        <button type="button" class="tn-row" anvil:name="send_row" anvil:on-dom:click="self.send_click"><i class="ic ic-share"></i><span><b>Send this week</b><small>To a sister, a partner, a friend who is stuck.</small></span><i class="ic ic-chevron"></i></button>
+        <button type="button" class="tn-row" anvil:name="fresh_row" anvil:on-dom:click="self.fresh_click"><i class="ic ic-refresh"></i><span><b>Start a whole new week</b><small>New dinners, new list.</small></span><i class="ic ic-chevron"></i></button>
+      </div>
+
+      <h2 class="tn-h">Always</h2>
+      <div class="tn-rows">
+        <a class="tn-row" href="#lock"><i class="ic ic-lock"></i><span><b>Allergy lock</b><small anvil:dom-node="lock_text"></small></span><i class="ic ic-chevron"></i></a>
+      </div>
+
+      <p class="tn-sponsor" anvil:name="sponsor_line"><span class="tn-ad">Sponsored</span> <a href="#sponsored" anvil:dom-node="sponsor_text"></a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -30,6 +30,7 @@ import anvil.tables as tables
 from . import common as C
 from . import Allergens as A
 from . import DemoData
+from . import Lifetime
 from . import Plates
 from . import Planner as P
 from . import Recipes as R
@@ -87,7 +88,7 @@ def first_name(user):
 def lock_entries(k):
     """Every allergy lock that counts in kitchen k: [{"id", "who", "what", "by": owner row or None}]. `by` is set on the ones a
     member brought from their own kitchen (only that member can take those off)."""
-    out = [dict(e, by=None) for e in (k["locks"] or [])]
+    out: list = [dict(e, by=None) for e in (k["locks"] or [])]
     for u in app_tables.users.search(kitchen=k):
         own = own_kitchen(u, create=False)
         if own is not None and own != k:
@@ -501,7 +502,7 @@ def get_cook(key, today=None):
                             ingredients=[P.grocery_text(g, P.scaled(a, people, R.GROCERIES[g][4])) for g, a in t["ing"]]),
                 base=dict(base, key=t["base"]), people=people, done_when=R.safe_line(t), plates=_plates(t, lock),
                 lock=[A.name(x) for x in lock], labels=[P.short_name(g) for g in A.label_note(t, lock)] if lock else [],
-                saved=bool(w["saved"]), in_plan=card is not None,
+                saved=bool((w["saved"] or {}).get("at")), in_plan=card is not None,
                 cooked=card["cooked"] if card else None, cook_by=card["cook_by"] if card else None,
                 verdict=slot.get("verdict") if slot else None)
 
@@ -509,7 +510,8 @@ def get_cook(key, today=None):
 @anvil.server.callable(require_user=True)
 def get_kitchen():
     user = C.require_user()
-    return C.ok(kitchen=kitchen_dict(kitchen_row(user), user))
+    k = kitchen_row(user)
+    return C.ok(kitchen=kitchen_dict(k, user), unlocked=any(Lifetime.unlocked(u) for u in members(k)))
 
 
 @anvil.server.callable(require_user=True)

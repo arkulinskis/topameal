@@ -1,0 +1,32 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>Something on special?</h1>
+
+      <div anvil:name="tell_part">
+        <p class="tn-lead">Tap what your shop has on special. I'll change one dinner to fit.</p>
+        <anvil-component type="RepeatingPanel" name="chip_panel" prop:item_template="Topameal.Items.Tap" prop:role='["kc-avoid", "tn-big"]'></anvil-component>
+        <label class="ui-field tn-type"><span>Or type it, or paste from the flyer</span>
+          <anvil-component type="TextArea" name="text_box" prop:placeholder="salmon, peppers, crème fraîche"></anvil-component>
+        </label>
+        <div class="tn-act">
+          <anvil-component type="Button" name="go_button" prop:text="What would you change?" prop:role='["btn", "btn-primary", "btn-lg", "ic-star"]'></anvil-component>
+        </div>
+      </div>
+
+      <div anvil:name="answer_part">
+        <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+        <anvil-component type="RepeatingPanel" name="dish_panel" prop:item_template="Topameal.Items.Dish" prop:role='["tn-list"]'></anvil-component>
+        <p class="small muted" anvil:name="more_line"><span anvil:dom-node="more_text"></span></p>
+        <div class="tn-act">
+          <anvil-component type="Button" name="yes_button" prop:text="Yes, change it" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+          <anvil-component type="Button" name="week_button" prop:text="Plan next week around it" prop:role='["btn", "btn-primary", "btn-lg", "ic-week"]'></anvil-component>
+          <anvil-component type="Button" name="no_button" prop:text="No thanks, another" prop:role='["btn", "btn-ghost", "ic-x"]'></anvil-component>
+          <anvil-component type="Button" name="back_button" prop:text="Tell you something else" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component>
+        </div>
+      </div>
+      <div class="tn-foot"><p>I can't see your shop's flyer, its prices or what's in stock. I only know what you tell me here, and I don't keep it.</p></div>
+    </div>
+  </anvil-block>
+</anvil-form>

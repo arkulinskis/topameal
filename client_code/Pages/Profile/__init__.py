@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state, tm
+from ... import auth, lifetime, router, state, tm
 
 LIMITS = {"people": (1, 8), "nights": (2, 7)}
 
@@ -14,6 +14,7 @@ class Profile(ProfileTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.k: dict = {}
+        self.paid = False
         self.gone: dict = {}  # never-again keys the member wants back (until they save)
         self._show_me()
         self._show_theme()
@@ -22,9 +23,12 @@ class Profile(ProfileTemplate):
             state.set_control_attr(getattr(self, name + "_minus"), "aria-label", "Fewer " + label)
             state.set_control_attr(getattr(self, name + "_plus"), "aria-label", "More " + label)
         self.house_people.on_remove = self._remove
+        self.lifetime_row.visible = lifetime.gate_on()   # only once payments are set up
         r = state.call("get_kitchen")
         if r:
             self.k = r["kitchen"]
+            self.paid = bool(r.get("unlocked"))
+            self.dom_nodes["lifetime_text"].textContent = "Lifetime access: on for this kitchen" if self.paid else "Lifetime access"
             self._kitchen()
             self._house()
 
@@ -189,6 +193,12 @@ class Profile(ProfileTemplate):
     def reset_button_click(self, **event_args):
         r = auth.reset(state.me()["email"])
         state.toast(r["message"], "ok")
+
+    def lifetime_click(self, event):
+        if self.paid and not lifetime.unlocked():
+            state.toast("Someone in this kitchen paid already, so everyone has it.", "ok")
+        else:
+            lifetime.offer()
 
     def feedback_click(self, event):
         state.feedback()

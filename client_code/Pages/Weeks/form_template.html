@@ -1,0 +1,24 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>A week we liked</h1>
+      <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+
+      <div anvil:name="week_part">
+        <h2 class="tn-h" anvil:dom-node="title"></h2>
+        <anvil-component type="RepeatingPanel" name="dinner_panel" prop:item_template="Topameal.Items.Line" prop:role='["tn-list"]'></anvil-component>
+        <div class="tn-act">
+          <anvil-component type="Button" name="again_button" prop:text="Cook this week again" prop:role='["btn", "btn-primary", "btn-lg", "ic-refresh"]'></anvil-component>
+          <anvil-component type="Button" name="no_button" prop:text="No thanks, another" prop:role='["btn", "btn-ghost", "ic-x"]'></anvil-component>
+          <anvil-component type="Button" name="keep_button" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component>
+        </div>
+      </div>
+
+      <div class="tn-keep">
+        <p><b>This week a good one?</b> <span class="muted">Keep it, and I'll remember.</span></p>
+        <anvil-component type="Button" name="now_button" prop:role='["btn", "ic-heart"]'></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

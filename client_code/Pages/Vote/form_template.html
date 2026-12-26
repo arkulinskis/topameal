@@ -1,0 +1,29 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <div class="ui-empty" anvil:name="gone">
+        <i class="ic ic-heart"></i>
+        <h1 class="ck-missing-h" anvil:dom-node="gone_text"></h1>
+        <a class="ui-btn" href="#landing" anvil:dom-node="gone_link">What's Topameal?</a>
+      </div>
+
+      <div anvil:name="pick_part">
+        <h1>What do you fancy?</h1>
+        <p class="tn-lead">Tap two. That's all.</p>
+        <anvil-component type="RepeatingPanel" name="dish_panel" prop:item_template="Topameal.Items.VoteDish" prop:role='["tn-votes"]'></anvil-component>
+        <div class="tn-bar">
+          <anvil-component type="Button" name="send_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-heart"]'></anvil-component>
+        </div>
+      </div>
+
+      <div class="tn-thanks" anvil:name="done_part">
+        <h1 anvil:name="thanks" tabindex="-1">Thank you, love.</h1>
+        <p class="tn-lead" aria-live="polite" anvil:dom-node="done_text"></p>
+        <div class="tn-act">
+          <anvil-component type="Button" name="next_button" prop:text="Next person" prop:role='["btn", "btn-primary", "btn-lg", "ic-users"]'></anvil-component>
+          <a class="ui-btn" href="#votes" anvil:name="back_link">Everyone's done</a>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

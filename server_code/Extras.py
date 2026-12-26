@@ -202,14 +202,14 @@ def left_start(today=None):
 
 
 @anvil.server.callable(require_user=True)
-def left_ideas(have, refused=(), today=None):
-    """Two dinners that finish what's there."""
+def left_ideas(have, refused=(), today=None, frozen=()):
+    """Two dinners that finish what's there. frozen = things past their fridge days that were in the freezer: the person says so."""
     user, k, today = _here(today)
     kp, have = K.kitchen_plain(k), _groceries(have)
     if not have:
         return C.fail("Tick what's in there first, love.")
     bought = _bought(k, today)
-    old = [g for g in have if g in bought and bought[g][1] and _age(g, bought[g][0], today) == "bin"]
+    old = [g for g in have if g not in _groceries(frozen) and g in bought and bought[g][1] and _age(g, bought[g][0], today) == "bin"]
     have = [g for g in have if g not in old]
     keys, used = Match.finish(have, kp, exclude=_toppers(refused))
     out = []
@@ -582,12 +582,12 @@ def admin_save_sponsor(data, sponsor_id=None):
         recipes.append({"name": rn, "base": r["base"], "groceries": list(gs), "steps": steps})
     if not recipes:
         return C.fail("Add at least one recipe.")
-    cols = dict(name=name, product=product, line=line, url=url, allergens=allergens, recipes=recipes, updated=C.now())
     row = C.row_by_id(app_tables.sponsors, sponsor_id) if sponsor_id else None
     if row is None:
-        app_tables.sponsors.add_row(active=False, **cols)
+        app_tables.sponsors.add_row(active=False, name=name, product=product, line=line, url=url, allergens=allergens, recipes=recipes,
+                                    updated=C.now())
     else:
-        row.update(**cols)
+        row.update(name=name, product=product, line=line, url=url, allergens=allergens, recipes=recipes, updated=C.now())
     return admin_sponsors()
 
 

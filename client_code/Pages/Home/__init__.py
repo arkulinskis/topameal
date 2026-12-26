@@ -9,8 +9,7 @@ class Home(HomeTemplate):
     """#home ("This week", Operate): Mom's plan for the member. Her note, who it's shared with, the first-visit guesses,
     then one hero (go shopping / tonight's dinner / all done), the dinners in spoilage order (Items/WeekCard, one
     "No thanks" each: Mom swaps it; favourites wear a heart flag), the set-aside tray (Items/TrayChip: change your
-    mind), "Send this week" (a #week/<keys> link through the phone's share sheet, or copied on a computer: Pages/Week)
-    and "Start a whole new week". Before shopping, Mom's second line names a jar that's probably still at home
+    mind) and one quiet link to Ask Mom (sending the week, a new week and everything else live there). Before shopping, Mom's second line names a jar that's probably still at home
     (week["home_names"]) and the dinner that uses it up.
     Server: get_week, say_no, say_yes, confirm_kitchen, new_plan, too_tired (server_code/Kitchen.py)."""
 
@@ -38,7 +37,14 @@ class Home(HomeTemplate):
             return [hi + " Every dinner cooked this week. I'm so proud of you."]
         past = next((s for s in w["slots"] if s.get("past_best") and not s.get("cooked")), None)
         if past:
-            return [hi + " Check the %s before you cook it, love." % past["perishable"], "If it smells off, bin it. Not worth a bad tummy."]
+            if past.get("meat"):
+                return [hi + " The %s has been in the fridge too long, love." % past["perishable"],
+                        "Bin it. You can't see or smell that sort of trouble. (Was it in the freezer? Then carry on.)"]
+            return [hi + " Have a look at the %s first, love." % past["perishable"], "Soft, slimy or furry? Bin it and say no to that one."]
+        if len(w["slots"]) < self.k["nights"] and w.get("choice") is not None and w["choice"] < self.k["nights"]:
+            n = w["choice"]
+            return [hi + " With the allergy lock on, %s safe for you." % ("only one of my dinners is" if n == 1 else "%d of my dinners are" % n),
+                    "I'd rather give you fewer than guess."]
         if not w["shopped"]:
             home = w.get("home_names") or []
             if home:
@@ -62,6 +68,9 @@ class Home(HomeTemplate):
         self.with_line.visible = bool(k["shared"])
         n["with_text"].textContent = "Shared with %s. Same plan, same list." % tm.words(others)
 
+        self.lock_line.visible = bool(w.get("lock"))
+        n["lock_text"].textContent = "Allergy lock: %s" % tm.lower(k.get("lock_names") or [])
+
         self.assume_box.visible = not k["confirmed"]
         n["f_people"].textContent = tm.plural(k["people"], "person", "people")
         n["f_nights"].textContent = "%d dinners a week" % k["nights"]
@@ -83,7 +92,9 @@ class Home(HomeTemplate):
             label = "Check this one first" if nxt.get("past_best") else ("Tonight, please" if today_due else "Tonight")
             n["t_title"].textContent = "%s: %s" % (label, nxt["name"])
             n["t_blurb"].textContent = nxt["blurb"]
-            tm.set_base(n["t_base"], nxt["base"], big=True)
+            kit = getattr(window, "TNPan", None)   # tonight's own ingredients in the pan (theme/assets/tn-nd.js); tap it and they jump
+            if kit is not None:
+                kit.tonight(n["t_pan"], nxt["put"])
             self.t_meta.topper = nxt
             state.set_attr(self.cook_link, "href", router.href("cook", nxt["key"]))
             self.tired_button.visible = len([s for s in w["slots"] if not s.get("cooked")]) > 1
@@ -101,8 +112,6 @@ class Home(HomeTemplate):
             n["sum_word"].textContent = t["tier_label"].lower()
         self.tray_part.visible = bool(w["nos"])
         self.tray_panel.items = w["nos"]
-        self.fresh_part.visible = has
-        self.fresh_button.visible = not done
         self.fresh = None
 
     # ---- actions
@@ -141,31 +150,3 @@ class Home(HomeTemplate):
         r = state.call("new_plan", tm.today())
         if r:
             self._take(r)
-
-    @handle("send_button", "click")
-    def send_button_click(self, **event_args):
-        """A link to this week (#week/<key>.<key>...) for a sister, a partner, a Facebook group: the phone's share sheet,
-        or the clipboard on a computer (with the copy box when the browser won't)."""
-        slots = self.w.get("slots") or []
-        if not slots:
-            return
-        url = window.location.origin + window.location.pathname + router.href("week", ".".join([s["key"] for s in slots]))
-        text = "My dinners this week, sorted by Topameal: %s. It writes the shopping list too." % tm.words([s["name"] for s in slots])
-        if tm.can_share() and tm.is_touch():
-            tm.share("This week's dinners", text, url)
-            return
-        full = text + "\n" + url
-
-        def fallback():
-            from ...Dialogs.CopyList import CopyList
-            alert(CopyList(text=full, title="Your week's link"), buttons=[], role="app-dialog", dismissible=True)
-
-        tm.copy_text(full, lambda: state.toast("Link copied. Send it to whoever needs a week of dinners.", "ok"), fallback)
-
-    @handle("fresh_button", "click")
-    def fresh_button_click(self, **event_args):
-        if confirm("I'll plan fresh dinners and a new list. This week's plan goes into the history.",
-                   title="Start a whole new week?", buttons=[("Cancel", False), ("Yes, start fresh", True)], role="app-dialog"):
-            r = state.call("new_plan", tm.today())
-            if r:
-                self._take(r)

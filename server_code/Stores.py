@@ -14,13 +14,13 @@ MIN_ITEMS = 5
 MIN_SECONDS = 120
 MAX_STORES = 6
 HOME = ("cupboard", "home")
-FIRST = {"id": "s1", "name": "My usual shop", "trips": 0, "rank": {}, "manual": None}
+FIRST: dict = {"id": "s1", "name": "My usual shop", "trips": 0, "rank": {}, "manual": None}
 LABELS = dict(R.AISLES)
 WALK = [a for a, _ in R.AISLES if a not in HOME]
 
 
-def load(stores):
-    d = stores if isinstance(stores, dict) and stores.get("list") else {"current": "s1", "list": [FIRST]}
+def load(stores) -> dict:
+    d: dict = stores if isinstance(stores, dict) and stores.get("list") else {"current": "s1", "list": [FIRST]}
     return {"current": d["current"], "list": [dict(s, rank=dict(s.get("rank") or {})) for s in d["list"]]}
 
 

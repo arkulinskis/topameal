@@ -1,0 +1,30 @@
+---
+custom_component: true
+toolbox_item:
+  title: Sponsor admin
+  group: Topameal
+help_text: |
+  The Sponsor tab on #admin: the one sponsored slot, off until a sponsor is filled in and switched on.
+---
+<div class="tn-sa ui-narrow">
+  <p><b anvil:dom-node="kitchens"></b> <span class="muted">Say this number to a sponsor, and nothing else: the page doesn't count looks or clicks.</span></p>
+  <p class="muted" anvil:name="empty">No sponsor. Nobody sees anything until you add one and switch it on.</p>
+  <anvil-component type="RepeatingPanel" name="panel" prop:item_template="Topameal.Items.SponsorRow" prop:role='["tn-list"]'></anvil-component>
+  <h2 class="tn-h" anvil:dom-node="form_title"></h2>
+  <div class="ui-stack">
+    <label class="ui-field"><span>Sponsor's name</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+    <label class="ui-field"><span>Product, as it stands on the packet</span><anvil-component type="TextBox" name="product_box"></anvil-component></label>
+    <label class="ui-field"><span>One line under the name</span><anvil-component type="TextBox" name="line_box"></anvil-component></label>
+    <label class="ui-field"><span>Link <em>(https, optional)</em></span><anvil-component type="TextBox" name="url_box"></anvil-component></label>
+    <div><p><b>Allergens on the product's label</b></p>
+      <anvil-component type="RepeatingPanel" name="allergen_panel" prop:item_template="Topameal.Items.Tap" prop:role='["kc-avoid"]'></anvil-component></div>
+    <anvil-component type="CheckBox" name="none_box" prop:text="I read the label: it lists none of these"></anvil-component>
+    <label class="ui-field"><span>Recipes <em>(a blank line between two)</em></span><anvil-component type="TextArea" name="recipes_box" prop:role='["tn-recipes"]'></anvil-component></label>
+    <p class="small muted">Each one like this: its name, then "over rice" (or pasta, potatoes), then "with onion, cooking cream", then one step per line. Their product is added by itself. The ingredients have to be ones Mom knows, so the allergy lock can check them.</p>
+    <anvil-component type="Label" name="message" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+    <div class="ui-row">
+      <anvil-component type="Button" name="save_button" prop:text="Save (stays off)" prop:role='["btn", "btn-primary"]'></anvil-component>
+      <anvil-component type="Button" name="clear_button" prop:text="Empty the form" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    </div>
+  </div>
+</div>

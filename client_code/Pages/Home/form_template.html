@@ -5,6 +5,8 @@
       <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
       <p class="wk-with small muted" anvil:name="with_line"><i class="ic ic-users"></i><span anvil:dom-node="with_text"></span></p>
 
+      <p class="wk-with small muted" anvil:name="lock_line"><i class="ic ic-lock"></i><span><a href="#lock" anvil:dom-node="lock_text"></a>. Read the labels too, every time.</span></p>
+
       <div class="wk-assume" anvil:name="assume_box">
         <p><b>I've made a few guesses.</b> Tell me if I'm wrong, otherwise carry on.</p>
         <div class="facts">
@@ -37,9 +39,9 @@
         </div>
       </section>
 
-      <section class="wk-hero" anvil:name="tonight_hero">
+      <section class="wk-hero tn-tonight" anvil:name="tonight_hero">
+        <div class="tn-tpan" anvil:dom-node="t_pan" aria-hidden="true"><div class="nd-still"><i class="ic ic-pan"></i></div></div>
         <div class="top">
-          <span class="tm-base big" anvil:dom-node="t_base"></span>
           <div>
             <h2 anvil:dom-node="t_title"></h2>
             <p class="blurb" anvil:dom-node="t_blurb"></p>
@@ -70,10 +72,7 @@
         <anvil-component type="RepeatingPanel" name="tray_panel" prop:item_template="Topameal.Items.TrayChip" prop:role='["wk-chips"]'></anvil-component>
       </section>
 
-      <div class="wk-fresh" anvil:name="fresh_part">
-        <anvil-component type="Button" name="send_button" prop:text="Send this week" prop:role='["btn", "btn-ghost", "btn-sm", "ic-share"]'></anvil-component>
-        <anvil-component type="Button" name="fresh_button" prop:text="Start a whole new week" prop:role='["btn", "btn-ghost", "btn-sm", "ic-refresh"]'></anvil-component>
-      </div>
+      <p class="tn-quiet"><a href="#ask">Something else? Ask Mom</a></p>
     </div>
   </anvil-block>
 </anvil-form>

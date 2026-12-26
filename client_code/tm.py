@@ -106,7 +106,7 @@ def flag_for(s):
     if s.get("cooked"):
         return "ok", "heart", "Cooked " + day(s["cooked"])
     if s.get("past_best"):
-        return "bad", "info", "Past its best? Sniff test first"
+        return "bad", "info", "Past its fridge days"
     if s.get("cook_by"):
         n = days_from(s["cook_by"])
         return ("warn" if n <= 0 else "cook"), "clock", ("Cook it today" if n <= 0 else "Cook by " + day(s["cook_by"]))
@@ -159,9 +159,11 @@ def copy_text(text, done, fallback):
         fallback()
         return
     try:
-        clip.writeText(text).then(lambda _=None: done(), lambda _=None: fallback())
+        clip.writeText(text)   # a promise: Anvil waits for it by itself, and a refusal is raised here
     except Exception:
         fallback()
+        return
+    done()
 
 
 def can_share():
@@ -178,6 +180,46 @@ def is_touch():
 
 def share(title, text, url):
     try:
-        getattr(window.navigator, "share")({"title": title, "text": text, "url": url}).catch(lambda _=None: None)
+        getattr(window.navigator, "share")({"title": title, "text": text, "url": url})
     except Exception:
-        pass
+        pass   # they closed the share sheet
+
+
+def link(name, *args):
+    """A full address to a page of this app, for sending to someone."""
+    from . import router
+    return window.location.origin + window.location.pathname + router.href(name, *args)
+
+
+def send(title, text, url, copied):
+    """The phone's share sheet, or a copy on a computer (with the copy box when the browser won't)."""
+    from anvil import alert
+    from . import state
+    if can_share() and is_touch():
+        share(title, text, url)
+        return
+    full = text + "\n" + url
+
+    def fallback():
+        from .Dialogs.CopyList import CopyList
+        alert(CopyList(text=full, title=title), buttons=[], role="app-dialog", dismissible=True)
+
+    copy_text(full, lambda: state.toast(copied, "ok"), fallback)
+
+
+def lower(names):
+    return words([n[:1].lower() + n[1:] for n in names])
+
+
+def ask(fn, *args):
+    """state.call for the calls that may need the one-time unlock: a {"paid": feature} refusal opens the offer. None = refused."""
+    import anvil.server
+    from . import lifetime, state
+    r = anvil.server.call(fn, *args)
+    if isinstance(r, dict) and r.get("ok") is False:
+        if r.get("paid"):
+            lifetime.offer(r["paid"])
+        else:
+            state.toast(r.get("error") or "That didn't work.", "error")
+        return None
+    return r

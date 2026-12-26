@@ -1,0 +1,37 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>What's left in the fridge?</h1>
+
+      <div anvil:name="tick_part">
+        <div anvil:name="waiting_part">
+          <h2 class="tn-h">Still there from the last shop?</h2>
+          <anvil-component type="RepeatingPanel" name="waiting_panel" prop:item_template="Topameal.Items.Tap" prop:role='["kc-avoid", "tn-big"]'></anvil-component>
+          <p class="tn-warn" anvil:name="bin_line"><i class="ic ic-info"></i><span anvil:dom-node="bin_text"></span></p>
+        </div>
+        <h2 class="tn-h" anvil:dom-node="more_title"></h2>
+        <anvil-component type="RepeatingPanel" name="more_panel" prop:item_template="Topameal.Items.Tap" prop:role='["kc-avoid", "tn-big"]'></anvil-component>
+        <div class="tn-act">
+          <anvil-component type="Button" name="go_button" prop:text="Two dinners, please" prop:role='["btn", "btn-primary", "btn-lg", "ic-pan"]'></anvil-component>
+        </div>
+      </div>
+
+      <div anvil:name="idea_part">
+        <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+        <anvil-component type="RepeatingPanel" name="dish_panel" prop:item_template="Topameal.Items.Dish" prop:role='["tn-list"]'></anvil-component>
+        <p class="small muted" anvil:name="over_line"><span anvil:dom-node="over_text"></span></p>
+        <div class="tn-act">
+          <anvil-component type="Button" name="cook_button" prop:text="Cook these" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+          <anvil-component type="Button" name="no_button" prop:text="No thanks, others" prop:role='["btn", "btn-ghost", "ic-x"]'></anvil-component>
+          <anvil-component type="Button" name="back_button" prop:text="Change what I ticked" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component>
+        </div>
+      </div>
+
+      <div class="tn-foot">
+        <p anvil:name="rules_line"><b>In the fridge, raw:</b> <span anvil:dom-node="rules_text"></span>. Longer than that, bin it, however it looks or smells.</p>
+        <p>Days from <a href="#left" target="_blank" rel="noopener" anvil:dom-node="source">Health Canada</a>. I only know what day you shopped, not how cold your fridge is.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

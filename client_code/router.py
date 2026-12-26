@@ -18,12 +18,22 @@ PAGES = {
     "home": ("user", "This week"),
     "list": ("user", "Shopping list"),
     "cook": ("user", "Cook"),
+    "ask": ("user", "Ask Mom"),
+    "left": ("user", "What's left"),
+    "votes": ("user", "Everyone picks two"),
+    "vote": (None, "Pick two dinners"),
+    "sunday": ("user", "Sunday 40 minutes"),
+    "flyer": ("user", "On special"),
+    "weeks": ("user", "Good weeks"),
+    "lock": ("user", "Allergy lock"),
+    "sponsored": ("user", "Sponsored recipes"),
     "join": (None, "Join a kitchen"),
     "week": (None, "A week of dinners"),
     "profile": ("user", "You"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("home", "This week", "week"), ("list", "Shopping", "cart")]
+NAV = [("home", "This week", "week"), ("list", "Shopping", "cart"), ("ask", "Ask Mom", "chat")]
+UNDER = {"cook": "home", "left": "ask", "votes": "ask", "sunday": "ask", "flyer": "ask", "weeks": "ask", "lock": "ask", "sponsored": "ask"}   # which menu item is lit
 APP_NAME = "Topameal"
 _r: dict = {"after": "", "listening": False}
 
@@ -54,6 +64,33 @@ def _form(name):
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
+    if name == "ask":
+        from .Pages.Ask import Ask
+        return Ask
+    if name == "left":
+        from .Pages.Left import Left
+        return Left
+    if name == "votes":
+        from .Pages.Votes import Votes
+        return Votes
+    if name == "vote":
+        from .Pages.Vote import Vote
+        return Vote
+    if name == "sunday":
+        from .Pages.Sunday import Sunday
+        return Sunday
+    if name == "flyer":
+        from .Pages.Flyer import Flyer
+        return Flyer
+    if name == "weeks":
+        from .Pages.Weeks import Weeks
+        return Weeks
+    if name == "lock":
+        from .Pages.Lock import Lock
+        return Lock
+    if name == "sponsored":
+        from .Pages.Sponsored import Sponsored
+        return Sponsored
     from .Pages.Admin import Admin
     return Admin
 

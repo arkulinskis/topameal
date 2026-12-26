@@ -1,0 +1,22 @@
+<anvil-form layout="Topameal.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow tn">
+      <a class="ck-back" href="#ask"><i class="ic ic-back"></i>Ask Mom</a>
+      <h1>Sunday, 40 minutes</h1>
+      <anvil-component type="Topameal.Components.Note" name="note"></anvil-component>
+
+      <div class="tn-act" anvil:name="none_part"><a class="ui-btn" href="#home">Back to this week</a></div>
+
+      <div anvil:name="plan_part">
+        <p class="tn-warn" anvil:name="shop_line"><i class="ic ic-cart"></i><span>Shop first: this needs the things on <a href="#list">your list</a>.</span></p>
+        <h2 class="tn-h">Do it in this order</h2>
+        <anvil-component type="RepeatingPanel" name="step_panel" prop:item_template="Topameal.Items.Step" prop:role='["ck-steps", "tn-steps"]'></anvil-component>
+        <h2 class="tn-h">Then your week looks like this</h2>
+        <anvil-component type="RepeatingPanel" name="night_panel" prop:item_template="Topameal.Items.Line" prop:role='["tn-list"]'></anvil-component>
+        <div class="tn-foot">
+          <p>Cooked food: in the fridge within two hours, eaten within three days, reheated once until it steams all the way through (74 °C). <a href="#sunday" target="_blank" rel="noopener" anvil:dom-node="source">Health Canada's storage times</a></p>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

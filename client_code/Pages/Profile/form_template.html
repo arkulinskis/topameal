@@ -29,7 +29,7 @@
           </div>
         </div>
         <div class="kc-row">
-          <div><b>Anything you don't eat?</b><span class="small">Only if you must. Always check labels for allergies.</span></div>
+          <div><b>Anything you don't eat?</b><span class="small">Only if you must. An allergy? Use the <a href="#lock">allergy lock</a>, not this.</span></div>
           <anvil-component type="RepeatingPanel" name="avoid_panel" prop:item_template="Topameal.Items.AvoidChip" prop:role='["kc-avoid"]'></anvil-component>
         </div>
         <div class="kc-row" anvil:name="never_row">
@@ -76,6 +76,7 @@
         <div class="pf-links">
           <a href="#admin" anvil:name="admin_link"><i class="ic ic-shield"></i>Admin</a>
           <button type="button" anvil:on-dom:click="self.feedback_click"><i class="ic ic-chat"></i>Submit feedback</button>
+          <button type="button" anvil:name="lifetime_row" anvil:on-dom:click="self.lifetime_click"><i class="ic ic-heart"></i><span anvil:dom-node="lifetime_text"></span></button>
           <button type="button" data-lk-open="overview"><i class="ic ic-lock"></i>Privacy &amp; Terms, and your data</button>
           <button type="button" anvil:on-dom:click="self.sign_out_click"><i class="ic ic-logout"></i>Sign out</button>
         </div>

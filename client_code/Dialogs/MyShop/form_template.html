@@ -1,0 +1,18 @@
+<div class="ui tn-shop">
+  <h2 class="dlg-h">Your shop</h2>
+  <p class="muted" anvil:dom-node="state_text"></p>
+  <label class="ui-field" anvil:name="pick_part"><span>Which one are you in?</span><anvil-component type="DropDown" name="shop_box"></anvil-component></label>
+  <h3 anvil:dom-node="order_title"></h3>
+  <anvil-component type="RepeatingPanel" name="aisle_panel" prop:item_template="Topameal.Items.ShopAisle" prop:role='["tn-list"]'></anvil-component>
+  <div class="tm-link">
+    <anvil-component type="TextBox" name="name_box"></anvil-component>
+    <anvil-component type="Button" name="name_button" prop:text="Rename" prop:role='["btn"]'></anvil-component>
+  </div>
+  <div class="ui-row">
+    <anvil-component type="Button" name="add_button" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component>
+    <anvil-component type="Button" name="forget_button" prop:text="Learn it again" prop:role='["btn", "btn-ghost", "btn-sm", "ic-refresh"]'></anvil-component>
+    <anvil-component type="Button" name="drop_button" prop:text="Remove this shop" prop:role='["btn", "btn-ghost", "btn-sm", "ic-trash"]'></anvil-component>
+  </div>
+  <p class="small muted">I only look at the order you tick things in. No map, no location.</p>
+  <div class="ui-row end"><anvil-component type="Button" name="close_button" prop:text="Done" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+</div>

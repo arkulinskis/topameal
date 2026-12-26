@@ -3,20 +3,20 @@ from anvil import *
 from ._anvil_designer import AdminTemplate
 from ... import state
 
-TABS = ["overview", "kitchen", "feedback", "users", "demo"]
+TABS = ["overview", "kitchen", "sponsor", "feedback", "users", "demo"]
 
 
 class Admin(AdminTemplate):
-    """#admin/<tab>: overview numbers, Kitchen (topper stats), the old feedback inbox, users (admin / active switches) and the demo data.
+    """#admin/<tab>: overview numbers, Kitchen (topper stats), Sponsor (the one sponsored slot, off by default), the old feedback inbox, users (admin / active switches) and the demo data.
     Each tab is its own address, so the browser's back button works."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.tab = args[0] if args and args[0] in TABS else "overview"
         self._filter = "new"
-        parts = {"overview": self.overview_part, "kitchen": self.kitchen_part, "feedback": self.feedback_part,
+        parts = {"overview": self.overview_part, "kitchen": self.kitchen_part, "sponsor": self.sponsor_part, "feedback": self.feedback_part,
                  "users": self.users_part, "demo": self.demo_part}
-        tabs = {"overview": self.tab_overview, "kitchen": self.tab_kitchen, "feedback": self.tab_feedback,
+        tabs = {"overview": self.tab_overview, "kitchen": self.tab_kitchen, "sponsor": self.tab_sponsor, "feedback": self.tab_feedback,
                 "users": self.tab_users, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
@@ -33,6 +33,15 @@ class Admin(AdminTemplate):
         self.s_cooked.text = str(d["cooked"])
         self.demo_line.text = "Demo data is %s (%d demo people). Manage it in the Demo data tab." % (
             d["demo"]["state"], d["demo"]["counts"].get("users", 0))
+
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
+    # ---- the sponsored slot (Components/SponsorAdmin)
+    def _sponsor(self):
+        self.sponsor_admin.load()
 
     # ---- kitchen: which toppers get planned, refused and cooked
     def _kitchen(self):

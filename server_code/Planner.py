@@ -232,7 +232,7 @@ def topper_card(t):
     return {"key": t["key"], "name": t["name"], "blurb": t["blurb"], "base": t["base"], "also": t["also"],
             "tier": t["tier"], "tier_label": R.TIERS[t["tier"]], "minutes": t["minutes"],
             "dishes": dish_list(t), "dish_count": len(t["dishes"]) + 1, "keeps": R.keeps(t),
-            "perishable": perishable_item(t), "tags": [x for x in t["tags"] if x in ("spicy", "nuts")]}
+            "perishable": perishable_item(t), "put": [g for g, _ in t["ing"]], "meat": any(g in R.FRIDGE_DAYS for g, _ in t["ing"]), "tags": [x for x in t["tags"] if x in ("spicy", "nuts")]}
 
 
 def schedule(slots, today, shopped=None, lock=None):
