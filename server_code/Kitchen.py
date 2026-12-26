@@ -14,6 +14,10 @@ that comes back now and then; "nope" = Not again, which also puts it on the neve
 bought on earlier shops (weeks.checked of shopped weeks) are "probably still at home" (Planner.leftovers): the list
 groups them last and new plans lean towards toppers that use them up. A week can be sent as a link
 (#week/<key>.<key>...): peek_week shows it to anyone, adopt_week makes it the household's plan.
+
+Allergy lock (kitchens.locks, Allergens.py): lock_of(k) joins the kitchen's own entries with those in the own kitchens of
+everyone who joined, so a lock comes along with its person. Every plan goes through P.fits (new weeks, swaps, votes, flyers,
+leftovers ...) and, whatever wrote it, current_week() takes unsafe uncooked dinners off again before anyone sees them.
 """
 import datetime as dt
 import random
@@ -24,9 +28,12 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
+from . import Allergens as A
 from . import DemoData
+from . import Plates
 from . import Planner as P
 from . import Recipes as R
+from . import Stores
 
 DEFAULTS = {"people": 2, "nights": 4, "budget": 2}
 PLAN_DAYS = 9          # a plan older than this is replaced by a fresh one when the member comes back
@@ -73,11 +80,28 @@ def members(k):
 
 
 def first_name(user):
-    return C.name_of(user).split(" ")[0]
+    name = C.public_name(user)
+    return name if name == "Someone at home" else name.split(" ")[0]
+
+
+def lock_entries(k):
+    """Every allergy lock that counts in kitchen k: [{"id", "who", "what", "by": owner row or None}]. `by` is set on the ones a
+    member brought from their own kitchen (only that member can take those off)."""
+    out = [dict(e, by=None) for e in (k["locks"] or [])]
+    for u in app_tables.users.search(kitchen=k):
+        own = own_kitchen(u, create=False)
+        if own is not None and own != k:
+            out += [dict(e, by=u) for e in (own["locks"] or [])]
+    return out
+
+
+def lock_of(k):
+    """The joined lock: a list of allergen keys. An entry that can't be read stays in and makes everything unsafe."""
+    return sorted({x for e in lock_entries(k) for x in (e.get("what") or ["unreadable"])})
 
 
 def kitchen_plain(k):
-    return {"people": int(k["people"] or 2), "nights": int(k["nights"] or 4), "budget": int(k["budget"] or 2),
+    return {"lock": lock_of(k),"people": int(k["people"] or 2), "nights": int(k["nights"] or 4), "budget": int(k["budget"] or 2),
             "avoid": list(k["avoid"] or []), "never": list(k["never"] or [])}
 
 
@@ -88,7 +112,8 @@ def kitchen_dict(k, user=None):
     d["options"] = {"avoid": [{"key": a, "label": label} for a, label in R.AVOID],
                     "budget": [{"key": n, "label": R.TIERS[n]} for n in (1, 2, 3)]}
     people = members(k)
-    d["household"] = [{"id": u.get_id(), "name": C.name_of(u), "me": u == user, "owner": u == k["owner"]} for u in people]
+    d["lock_names"] = [A.name(x) for x in d.pop("lock")]
+    d["household"] = [{"id": u.get_id(), "name": C.name_of(u) if u == user else C.public_name(u), "me": u == user, "owner": u == k["owner"]} for u in people]
     d["is_owner"] = user is not None and user == k["owner"]
     d["shared"] = len(people) > 1
     return d
@@ -137,6 +162,7 @@ def _new_week(user, k, today, avoid_keys=(), keys=None):
         history = list(_weeks(k))
         keys = P.pick(kp["nights"], kp, soft_exclude=avoid_keys, have=list(_home(k, today, history=history)),
                       loved=_loved(k, history))
+    keys = [key for key in keys if A.safe(R.BY_KEY.get(key), kp["lock"])]
     slots = P.order([{"key": key, "cooked": None} for key in keys])
     stamp, prev = C.now(), _latest(k)
     if prev is not None and prev["created"] is not None and stamp <= prev["created"]:
@@ -145,20 +171,39 @@ def _new_week(user, k, today, avoid_keys=(), keys=None):
                                     created=stamp, updated=C.now(), is_demo=bool(user["is_demo"]))
 
 
+def _enforce(k, w):
+    """The last gate, on every read: an uncooked dinner that breaks the allergy lock goes off the plan, whatever put it there
+    (a lock set later, someone joining with theirs, an old link). Mom swaps it, or the week gets one dinner shorter."""
+    kp = kitchen_plain(k)
+    slots = w["slots"] or []
+    if not kp["lock"] or all(s.get("cooked") or A.safe(R.BY_KEY.get(s["key"]), kp["lock"]) for s in slots):
+        return w
+    keep = [dict(s) for s in slots if s.get("cooked") or A.safe(R.BY_KEY.get(s["key"]), kp["lock"])]
+    others = [s["key"] for s in keep]
+    gone = {n["key"] for n in (w["nos"] or [])}
+    for _ in range(len(slots) - len(keep)):
+        new = P.replacement(kp, others, gone | set(others))
+        if new:
+            others.append(new)
+            keep.append({"key": new, "cooked": None})
+    _save(w, slots=P.order(keep))
+    return w
+
+
 def current_week(user, k, today):
     w = _latest(k)
     if w is not None and (today - w["started"]).days <= PLAN_DAYS:
-        return w
+        return _enforce(k, w)
     last = [s["key"] for s in (w["slots"] if w else [])]
     return _new_week(user, k, today, last)
 
 
 def week_dict(user, w, k, today):
+    kp = kitchen_plain(k)
     slots = list(w["slots"] or [])
     keys = [s["key"] for s in slots]
-    cards = P.schedule(slots, today, w["shopped"])
+    cards = P.schedule(slots, today, w["shopped"], kp["lock"])
     todo = [c for c in cards if not c["cooked"]]
-    kp = kitchen_plain(k)
     history = list(_weeks(k))
     home = _home(k, today, skip=w, history=history)
     loved = set(_loved(k, history))
@@ -169,11 +214,13 @@ def week_dict(user, w, k, today):
     return {"id": w.get_id(), "started": C.iso(w["started"]), "shopped": C.iso(w["shopped"]),
             "slots": cards, "next": todo[0]["key"] if todo else None, "all_done": bool(cards) and not todo,
             "nos": [{"key": n["key"], "name": R.name_of(n["key"]), "auto": bool(n.get("auto"))}
-                    for n in (w["nos"] or []) if n["key"] in R.BY_KEY],
-            "list": P.shopping(keys, kp["people"], w["checked"], home),
+                    for n in (w["nos"] or []) if A.safe(R.BY_KEY.get(n["key"]), kp["lock"])],
+            "list": Stores.arrange(P.shopping(keys, kp["people"], w["checked"], home, kp["lock"]), k["stores"]),
+            "lock": [A.name(x) for x in kp["lock"]], "choice": len(P.candidates(kp, ())) if kp["lock"] else None,
+            "store": Stores.summary(k["stores"]), "saved": bool((w["saved"] or {}).get("at")),
             "home_names": P.home_notes([c["key"] for c in todo], home)[:2],
             "totals": P.totals(keys), "shared": P.shared(keys), "people": kp["people"],
-            "at_home": R.AT_HOME,
+            "at_home": [x for x in R.AT_HOME if not A.breaks(x, kp["lock"])],
             "story": {"weeks": len(history), "cooked": sum(len([s for s in (h["slots"] or []) if s.get("cooked")]) for h in history)}}
 
 
@@ -255,6 +302,9 @@ def say_yes(key, today=None):
     entry = next((n for n in nos if n["key"] == key), None)
     if entry is None:
         return C.fail("I can't find that one on the tray.")
+    lock = lock_of(k)
+    if not A.safe(R.BY_KEY.get(key), lock):
+        return C.fail("Not that one, love: %s." % lock_words(R.BY_KEY.get(key), lock))
     nos = [n for n in nos if n["key"] != key]
     chain = {n["key"]: n.get("by") for n in nos}
     by, seen = entry.get("by"), set()
@@ -347,6 +397,20 @@ def rate_dinner(key, verdict=None, today=None):
     return C.ok(verdict=verdict, note=VERDICT_NOTES[verdict])
 
 
+@tables.in_transaction
+def _tick(user, item, flag, today):
+    """Two people ticking at once don't lose each other's ticks. `trail` remembers the order for this shop only (Stores.py)."""
+    w = current_week(user, kitchen_row(user), today)
+    checked = P.ticks(w["checked"])
+    checked.pop(item, None)
+    trail = [e for e in (w["trail"] or []) if e[0] != item]
+    if flag:
+        checked[item] = first_name(user)
+        trail.append([item, int(C.now().timestamp()), user.get_id()])
+    _save(w, checked=checked, trail=trail)
+    return checked
+
+
 @anvil.server.callable(require_user=True)
 def set_checked(item, flag=True, today=None):
     """Tick (or untick) a line on the shopping list. Quiet and small: the page keeps its own state."""
@@ -354,12 +418,7 @@ def set_checked(item, flag=True, today=None):
     if item not in R.GROCERIES:
         return C.fail("That isn't on the list.")
     today = today_of(today)
-    w = current_week(user, kitchen_row(user), today)
-    checked = P.ticks(w["checked"])
-    checked.pop(item, None)
-    if flag:
-        checked[item] = first_name(user)
-    _save(w, checked=checked)
+    checked = _tick(user, item, flag, today)
     return C.ok(checked=len(checked))
 
 
@@ -380,13 +439,17 @@ def set_shopped(flag=True, today=None):
     k = kitchen_row(user)
     w = current_week(user, k, today)
     cols = {"shopped": today if flag else None}
+    lock, learned = lock_of(k), None
     if flag:
+        learned = Stores.learn(k["stores"], w["trail"])
+        if learned:
+            k["stores"], cols["trail"] = learned, []
         keys = [s["key"] for s in (w["slots"] or [])]
         ticked = P.ticks(w["checked"])
         name = first_name(user)
-        cols["checked"] = {i["key"]: ticked.get(i["key"]) or name for a in P.shopping(keys, 2)["aisles"] for i in a["items"]}
+        cols["checked"] = {i["key"]: ticked.get(i["key"]) or name for a in P.shopping(keys, 2, lock=lock)["aisles"] for i in a["items"]}
     _save(w, **cols)
-    return _reply(user, w, k, today)
+    return _reply(user, w, k, today, learned=bool(learned) and Stores.trips(learned))
 
 
 @anvil.server.callable(require_user=True)
@@ -403,6 +466,18 @@ def new_plan(today=None):
     return _reply(user, w, k, today, "Here's a fresh week. Same deal: say no to anything you don't fancy.")
 
 
+def _plates(t, lock):
+    """One base, two plates (Plates.py) for this kitchen: the hot plate goes when something it adds breaks the lock."""
+    p = Plates.PLATES.get(t["key"])
+    if p is None:
+        return None
+    was = R.BY_KEY[t["key"]]["base"]
+    little = p["little"] if was == t["base"] else A._over(p["little"], was, t["base"])
+    extra = [g for g in p["needs"] if g not in {x for x, _ in t["ing"]}]
+    hot = None if any(A.breaks(g, lock) for g in p["needs"]) else p["hot"]
+    return {"after": p["after"], "little": little, "hot": hot, "extra": [P.short_name(g) for g in extra] if hot else [], "care": Plates.CARE}
+
+
 @anvil.server.callable(require_user=True)
 def get_cook(key, today=None):
     """Everything the cook page needs for one topper, scaled to the household."""
@@ -412,15 +487,21 @@ def get_cook(key, today=None):
         return C.fail("I don't know that recipe.")
     today = today_of(today)
     k = kitchen_row(user)
+    lock = lock_of(k)
+    if not A.safe(t, lock):
+        return C.ok(locked=lock_words(t, lock), name=t["name"])
+    t = A.adapt(t, lock)
     w = current_week(user, k, today)
-    people = kitchen_plain(k)["people"]
+    people = int(k["people"] or 2)
     slots = list(w["slots"] or [])
-    card = next((c for c in P.schedule(slots, today, w["shopped"]) if c["key"] == key), None)
+    card = next((c for c in P.schedule(slots, today, w["shopped"], lock) if c["key"] == key), None)
     slot = next((sl for sl in slots if sl["key"] == key and sl.get("cooked")), None)
     base = R.BASES[t["base"]]
     return C.ok(topper=dict(P.topper_card(t), steps=t["steps"], tip=t["tip"],
                             ingredients=[P.grocery_text(g, P.scaled(a, people, R.GROCERIES[g][4])) for g, a in t["ing"]]),
-                base=dict(base, key=t["base"]), people=people, in_plan=card is not None,
+                base=dict(base, key=t["base"]), people=people, done_when=R.safe_line(t), plates=_plates(t, lock),
+                lock=[A.name(x) for x in lock], labels=[P.short_name(g) for g in A.label_note(t, lock)] if lock else [],
+                saved=bool(w["saved"]), in_plan=card is not None,
                 cooked=card["cooked"] if card else None, cook_by=card["cook_by"] if card else None,
                 verdict=slot.get("verdict") if slot else None)
 
@@ -465,8 +546,7 @@ def save_kitchen(data, today=None):
     w = current_week(user, k, today)
     kp = kitchen_plain(k)
     slots = [dict(s) for s in (w["slots"] or [])]
-    fits = [s for s in slots if s.get("cooked") or (R.is_allowed(R.BY_KEY[s["key"]], kp["avoid"], kp["budget"])
-                                                    and s["key"] not in kp["never"])]
+    fits = [s for s in slots if s.get("cooked") or P.fits(R.BY_KEY.get(s["key"]), kp)]
     cooked = len([s for s in fits if s.get("cooked")])
     while len(fits) > max(kp["nights"], cooked):
         last = max(j for j, s in enumerate(fits) if not s.get("cooked"))
@@ -500,7 +580,7 @@ def _peek(keys, people=2):
 @anvil.server.callable
 def sample_week():
     """A peek for visitors on the landing page: a plan for two, nothing saved."""
-    kp = dict(DEFAULTS, avoid=[], never=[])
+    kp = dict(DEFAULTS, avoid=[], never=[], lock=[])
     keys = [s["key"] for s in P.order([{"key": key, "cooked": None} for key in P.pick(4, kp)])]
     return _peek(keys)
 
@@ -518,8 +598,20 @@ def _keys(code):
     return [sl["key"] for sl in P.order([{"key": key, "cooked": None} for key in keys[:MAX_SENT]])]
 
 
+def lock_words(t, lock):
+    """'it has cooking cream in it, and milk is locked'."""
+    bad = A.why(t, lock) if t else []
+    if not bad:
+        return "I don't know what's in it"
+    x, g = bad[0]
+    thing = P.short_name(g) if g in R.GROCERIES else g
+    return "%s can have %s in it, and that's locked" % (thing, A.name(x).lower())
+
+
 def _why_not(t, kp):
-    """Why a topper doesn't suit this kitchen ("you don't eat pork"), or None when it does (= R.is_allowed + never)."""
+    """Why a topper doesn't suit this kitchen ("you don't eat pork"), or None when it does (the same as P.fits)."""
+    if not A.safe(t, kp.get("lock")):
+        return lock_words(t, kp.get("lock"))
     if t["key"] in kp["never"]:
         return "you asked me to stop suggesting it"
     avoid = set(kp["avoid"])
@@ -548,7 +640,7 @@ def peek_week(code):
     has_plan = False
     if user is not None:
         k = user["kitchen"] or own_kitchen(user, create=False)
-        kp = kitchen_plain(k) if k is not None else dict(DEFAULTS, avoid=[], never=[])
+        kp = kitchen_plain(k) if k is not None else dict(DEFAULTS, avoid=[], never=[], lock=[])
         for card in d["slots"]:
             card["swap"] = _why_not(R.BY_KEY[card["key"]], kp)
         has_plan = k is not None and _latest(k) is not None
@@ -567,7 +659,11 @@ def adopt_week(code, today=None):
     if C.rate_limited("new_plan", 20, 3600):
         return C.fail("That's a lot of new plans in one hour. Let's stick with this one for now, love.")
     today = today_of(today)
-    k = kitchen_row(user)
+    return adopt(user, kitchen_row(user), sent, today, "This is the week you were sent.")
+
+
+def adopt(user, k, sent, today, intro):
+    """These dinners become the plan (a sent week, a good week again), each one checked first; what doesn't suit is swapped."""
     kp = kitchen_plain(k)
     why = {key: _why_not(R.BY_KEY[key], kp) for key in sent}
     fit = [key for key in sent if why[key] is None]
@@ -581,13 +677,13 @@ def adopt_week(code, today=None):
     if not keys:
         return C.fail("None of those dinners suit your kitchen, love, and I couldn't find others that do. Loosen something in You?")
     w = _new_week(user, k, today, keys=keys)
-    note = "This is the week you were sent. Same deal: say no to anything you don't fancy."
+    note = intro + " Same deal: say no to anything you don't fancy."
     if len(swapped) == 1:
         new = [key for key in keys if key not in fit]
-        note = "This is the week you were sent. I swapped %s%s, since %s." % (
+        note = intro + " I swapped %s%s, since %s." % (
             R.name_of(swapped[0]), " for " + R.name_of(new[0]) if new else "", why[swapped[0]])
     elif swapped:
-        note = "This is the week you were sent. I swapped %d dinners that don't suit your kitchen." % len(swapped)
+        note = intro + " I swapped %d dinners that don't suit your kitchen." % len(swapped)
     return _reply(user, w, k, today, note, swapped=[{"key": key, "name": R.name_of(key), "why": why[key]} for key in swapped])
 
 
@@ -611,7 +707,8 @@ def too_tired(today=None):
         if s["key"] == easy and not s.get("cooked"):
             s["pin"] = today.isoformat()
     _save(w, slots=P.order(slots))
-    t, was = R.BY_KEY[easy], R.BY_KEY[current]
+    lock = lock_of(k)
+    t, was = P.topper(easy, lock) or R.BY_KEY[easy], R.BY_KEY[current]
     note = "Then let's do %s tonight. Only %d things to wash." % (t["name"].lower(), len(t["dishes"]) + 1)
     if w["shopped"] and R.keeps(was) <= 3:
         note += " Put the %s in the freezer now; it won't wait." % P.perishable_item(was)
@@ -654,8 +751,10 @@ def peek_invite(code):
         return C.fail("This invite link doesn't work any more. Ask for a new one.")
     user = C.me()
     names = [first_name(u) for u in members(k)]
+    mine = user["kitchen"] or own_kitchen(user, create=False) if user is not None else None
     return C.ok(owner=first_name(k["owner"]), names=names, full=len(names) >= MAX_MEMBERS,
-                member=user is not None and kitchen_row(user) == k)
+                member=mine is not None and mine == k,
+                brings=[A.name(x) for x in lock_of(mine)] if mine is not None and mine != k else [])
 
 
 @anvil.server.callable(require_user=True)
@@ -670,8 +769,26 @@ def join_household(code, today=None):
         return C.ok(note="You're already in this kitchen.")
     if len(members(k)) >= MAX_MEMBERS:
         return C.fail("That kitchen is full (%d people)." % MAX_MEMBERS)
+    old = user["kitchen"]
+    if old is not None and old != k:
+        _keep_locks(user, old)
     user["kitchen"] = None if k["owner"] == user else k
-    return C.ok(note="You're in. Same plan, same list, from now on.")
+    note = "You're in. Same plan, same list, from now on."
+    if lock_of(own_kitchen(user)):
+        current_week(user, k, today_of(today))   # their allergy lock came along: the plan is checked against it now
+        note += " Your allergy lock came with you."
+    return C.ok(note=note)
+
+
+def _keep_locks(user, shared):
+    """Leaving a shared kitchen: its lock is copied to the person's own kitchen, so nobody loses a lock by moving.
+    (Someone else's own lock stays theirs.) True when something was copied."""
+    mine = own_kitchen(user)
+    have = {x for e in (mine["locks"] or []) for x in e.get("what") or []}
+    new = [dict(e, who="") for e in (shared["locks"] or []) if set(e.get("what") or []) - have]
+    if new:
+        mine["locks"] = list(mine["locks"] or []) + new
+    return bool(new)
 
 
 @anvil.server.callable(require_user=True)
@@ -680,8 +797,10 @@ def leave_household():
     user = C.require_user()
     if user["kitchen"] is None:
         return C.fail("This is your own kitchen, love. You can't leave it.")
+    kept = _keep_locks(user, user["kitchen"])
     user["kitchen"] = None
-    return C.ok(kitchen=kitchen_dict(kitchen_row(user), user), note="Back in your own kitchen.")
+    return C.ok(kitchen=kitchen_dict(kitchen_row(user), user),
+                note="Back in your own kitchen." + (" I kept the allergy lock on here too." if kept else ""))
 
 
 @anvil.server.callable(require_user=True)
@@ -694,6 +813,7 @@ def remove_member(user_id):
     other = C.row_by_id(app_tables.users, user_id)
     if other is None or other == me or other["kitchen"] != k:
         return C.fail("That person isn't in your kitchen.")
+    _keep_locks(other, k)
     other["kitchen"] = None
     return C.ok(kitchen=kitchen_dict(k, me))
 

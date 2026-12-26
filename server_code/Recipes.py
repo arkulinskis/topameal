@@ -29,8 +29,8 @@ GROCERIES = {
     "ground_pork": ("pack of ground pork (~450 g)", "packs of ground pork (~450 g each)", "meat", 2, "sum"),
     "beef_strips": ("pack of stir-fry beef strips (~400 g)", "packs of stir-fry beef strips (~400 g each)", "meat", 2, "sum"),
     "steak": ("pack of sirloin steak (~400 g)", "packs of sirloin steak (~400 g each)", "meat", 3, "sum"),
-    "sausages": ("pack of Italian sausages (~500 g)", "packs of Italian sausages (~500 g each)", "meat", 5, "sum"),
-    "kielbasa": ("smoked sausage ring (kielbasa)", "smoked sausage rings (kielbasa)", "meat", 10, "sum"),
+    "sausages": ("pack of Italian sausages (~500 g)", "packs of Italian sausages (~500 g each)", "meat", 2, "sum"),
+    "kielbasa": ("smoked sausage ring (kielbasa)", "smoked sausage rings (kielbasa)", "meat", 7, "sum"),
     "chorizo": ("cured chorizo (~200 g)", "cured chorizos (~200 g each)", "meat", 21, "sum"),
     "bacon": ("pack of bacon", "packs of bacon", "meat", 7, "sum"),
     "salmon": ("pack of 2 salmon fillets", "packs of 2 salmon fillets", "meat", 1, "sum"),
@@ -46,12 +46,15 @@ GROCERIES = {
     "cherry_tomatoes": ("box of cherry tomatoes", "boxes of cherry tomatoes", "veg", 5, "sum"),
     "eggplant": ("eggplant", "eggplants", "veg", 6, "sum"),
     "broccoli": ("head of broccoli", "heads of broccoli", "veg", 5, "sum"),
-    "carrots": ("small bag of carrots", "small bags of carrots", "veg", 21, "one"),
+    "carrots": ("small bag of carrots", "small bags of carrots", "veg", 14, "one"),
     "green_onion": ("bunch of green onions", "bunches of green onions", "veg", 6, "one"),
     "parsley": ("bunch of parsley", "bunches of parsley", "veg", 5, "one"),
     "cilantro": ("bunch of cilantro", "bunches of cilantro", "veg", 5, "one"),
     "lemon": ("lemon", "lemons", "veg", 14, "sum"),
     "lime": ("lime", "limes", "veg", 14, "sum"),
+    # only for kitchens whose allergy lock rules out the jar or the tube (Allergens.FRESH)
+    "fresh_garlic": ("head of garlic", "heads of garlic", "veg", 14, "one"),
+    "fresh_ginger": ("small piece of fresh ginger", "small pieces of fresh ginger", "veg", 14, "one"),
     # fridge
     "cream": ("carton of cooking cream (237 ml)", "cartons of cooking cream (237 ml each)", "fridge", 7, "sum"),
     "sour_cream": ("tub of sour cream", "tubs of sour cream", "fridge", 10, "one"),
@@ -79,7 +82,7 @@ GROCERIES = {
     "bbq_sauce": ("bottle of BBQ sauce", "bottles of BBQ sauce", "shelf", 365, "one"),
     "lemon_juice": ("bottle of lemon juice", "bottles of lemon juice", "shelf", 365, "one"),
     # most kitchens have these: check before buying
-    "butter": ("block of butter", "blocks of butter", "cupboard", 30, "one"),
+    "butter": ("block of butter", "blocks of butter", "cupboard", 21, "one"),
     "soy_sauce": ("bottle of soy sauce", "bottles of soy sauce", "cupboard", 365, "one"),
     "honey": ("jar of honey", "jars of honey", "cupboard", 365, "one"),
     "paprika": ("jar of smoked paprika", "jars of smoked paprika", "cupboard", 365, "one"),
@@ -91,6 +94,20 @@ GROCERIES = {
     "dijon": ("jar of Dijon mustard", "jars of Dijon mustard", "cupboard", 365, "one"),
     "peanut_butter": ("jar of peanut butter", "jars of peanut butter", "cupboard", 365, "one"),
 }
+
+# Days in the fridge once OPENED, for the "one jar covers the week" things. "keeps" above is for the closed jar; what's
+# "probably still at home" from an earlier shop is open. New Mexico State University E-118 and Iowa State University Extension
+# (both opened 2026-12-26); without a published number the short guess is ours: tomato paste, curry paste, garlic, lemon juice.
+OPENED = {"tomato_paste": 4, "salsa": 30, "olives": 14, "bbq_sauce": 120, "curry_paste": 30, "garlic": 30, "ginger": 30,
+          "lemon_juice": 120, "peanut_butter": 90, "parmesan": 30, "cheddar": 30, "sour_cream": 10}
+
+# Health Canada, "Safe food storage" (opened 2026-12-26): days in the fridge at 4 C (from, to).
+# https://www.canada.ca/en/health-canada/services/general-food-safety-tips/safe-food-storage.html
+FRIDGE_DAYS = {"chicken_thighs": (2, 3), "chicken_breast": (2, 3), "ground_beef": (1, 2), "ground_pork": (1, 2), "beef_strips": (2, 4),
+               "steak": (2, 4), "sausages": (1, 2), "kielbasa": (7, 7), "bacon": (7, 7), "salmon": (3, 4), "shrimp": (1, 2)}
+FRIDGE_WORDS = {"chicken_thighs": "2 to 3 days", "chicken_breast": "2 to 3 days", "ground_beef": "1 to 2 days", "ground_pork": "1 to 2 days",
+                "beef_strips": "2 to 4 days", "steak": "2 to 4 days", "sausages": "1 to 2 days", "kielbasa": "1 week", "bacon": "1 week",
+                "salmon": "3 to 4 days", "shrimp": "1 to 2 days once thawed"}
 
 # The things you'll wash. The pot for the base is added to every topper.
 DISHES = {
@@ -127,6 +144,14 @@ AVOID = [
     ("nuts", "No nuts"),
     ("spicy", "Nothing spicy"),
 ]
+# The groceries behind each "don't eat", for recipes that aren't in TOPPERS (a sponsor's).
+_MEAT = {k for k, v in GROCERIES.items() if v[2] == "meat"} | {"shrimp", "tuna"}
+AVOID_HAS = {
+    "vegetarian": _MEAT, "pork": {"ground_pork", "sausages", "kielbasa", "chorizo", "bacon"}, "beef": {"ground_beef", "beef_strips", "steak"},
+    "chicken": {"chicken_thighs", "chicken_breast"}, "fish": {"salmon", "tuna"}, "shellfish": {"shrimp", "curry_paste"},
+    "dairy": {"cream", "sour_cream", "parmesan", "cheddar", "feta", "halloumi", "butter", "pesto"}, "nuts": {"peanut_butter", "pesto"},
+    "spicy": {"chili_flakes", "curry_paste", "chorizo"},
+}
 PROTEINS = ["chicken", "beef", "pork", "fish", "shellfish", "veg"]
 
 TIERS = {1: "Thrifty", 2: "Comfortable", 3: "A little treat"}
@@ -305,7 +330,7 @@ TOPPERS = [
        "Add a little garlic and 2 handfuls of frozen peas for 2 minutes.",
        "Heat OFF. Tip the drained pasta into the pan.",
        "Pour in the egg mix with a splash of pasta water and stir fast. Creamy, not scrambled."],
-      "Heat off before the eggs. That's the whole secret."),
+      "Heat off before the eggs, that's the secret. The egg stays soft, so for little ones or anyone pregnant, cook theirs through."),
     T("peanut_pork", "Peanut pork",
       "Crispy pork in a quick peanut sauce. Sounds fancy, isn't.",
       "rice", [], 1, 20, ["pork", "nuts"], ["pan", "board", "knife", "spoon", "bowl"],
@@ -394,7 +419,7 @@ TOPPERS = [
        "Make 4 little dips in the sauce and crack an egg into each.",
        "Lid on, 6 minutes, until the whites are set.",
        "Crumble the feta over. Spoon over the potatoes."],
-      "Runny yolks are a gift. Five minutes if you like them runny."),
+      "Runny yolks are a gift, but not for little ones, anyone pregnant or anyone poorly. Cook theirs right through."),
     T("mushroom_stroganoff", "Mushroom stroganoff",
       "Meaty mushrooms in a paprika cream. No one misses the beef.",
       "pasta", ["potatoes"], 1, 20, ["veg", "dairy"], ["pan", "board", "knife", "spoon"],
@@ -433,7 +458,7 @@ TOPPERS = [
        "Hot pan, a good splash of oil. Carrot for 3 minutes, then 2 handfuls of frozen peas and a little garlic for 2.",
        "Push it all to one side, pour the eggs into the gap and stir gently until just set.",
        "Tip in the cooked rice with 2 more spoons of soy. Toss on high heat for 3 minutes. Green onion on top."],
-      "Yesterday's rice fries best. Fresh rice works too if you spread it on a plate for five minutes first."),
+      "Fresh rice works if you spread it on a plate for five minutes first. Yesterday's fries best, but only if it went in the fridge within the hour, and only once: heat it until it steams."),
     T("sticky_tofu", "Sticky tofu & broccoli",
       "Crispy golden tofu and broccoli in a sweet, garlicky soy glaze.",
       "rice", [], 1, 25, ["veg"], ["pan", "board", "knife", "spoon", "bowl"],
@@ -479,6 +504,42 @@ TOPPERS = [
 BY_KEY = {t["key"]: t for t in TOPPERS}
 
 
+# Safe inside temperatures: Health Canada, "Safe internal cooking temperatures" (opened 2026-12-26).
+# https://www.canada.ca/en/health-canada/services/general-food-safety-tips/safe-internal-cooking-temperatures.html
+SAFE = {
+    "chicken": "Chicken is done at 74 \u00b0C in the thickest piece. No thermometer? Cut the biggest one: no pink, clear juices. If in doubt, two more minutes.",
+    "mince": "Minced meat and sausage meat are done at 71 \u00b0C: brown all the way through, no pink left.",
+    "pork": "Pork is done at 71 \u00b0C in the middle.",
+    "beef": "Whole pieces of beef are done at 63 \u00b0C for medium-rare and 71 \u00b0C for medium, inside.",
+    "fish": "Fish is done at 70 \u00b0C: it flakes easily and isn't see-through any more.",
+    "shellfish": "Shrimp is done at 74 \u00b0C: pink and firm all the way through.",
+    "eggs": "Eggs are done at 74 \u00b0C, when white and yolk are firm.",
+    "heat": "It's already cooked, so make sure it's steaming hot.",
+}
+
+
+def safe_line(t):
+    """Mom's "is it done?" line for the cook page."""
+    keys = {k for k, _ in t["ing"]}
+    if keys & {"chicken_thighs", "chicken_breast"}:
+        return SAFE["chicken"]
+    if keys & {"ground_beef", "ground_pork", "sausages"}:
+        return SAFE["mince"]
+    if keys & {"beef_strips", "steak"}:
+        return SAFE["beef"]
+    if "salmon" in keys:
+        return SAFE["fish"]
+    if "shrimp" in keys:
+        return SAFE["shellfish"]
+    if "bacon" in keys:
+        return SAFE["pork"]
+    if "eggs" in keys:
+        return SAFE["eggs"]
+    if keys & {"kielbasa", "chorizo", "tuna"}:
+        return SAFE["heat"]
+    return None
+
+
 def keeps(t):
     """Days the topper's shopping keeps after buying: its most perishable ingredient."""
     return min(GROCERIES[k][3] for k, _ in t["ing"])
@@ -491,6 +552,11 @@ def is_allowed(t, avoid, max_tier):
     if "vegetarian" in avoid and "veg" not in t["tags"]:
         return False
     return not (avoid & set(t["tags"]))
+
+
+def home_days(gkey):
+    """How long a "one" grocery counts as still at home after the shop: closed-jar days, or less because it's open."""
+    return min(GROCERIES[gkey][3], OPENED.get(gkey, 9999))
 
 
 def name_of(key):

@@ -77,6 +77,11 @@ def name_of(user):
     return user["display_name"] or (user["email"] or "Someone").split("@")[0].capitalize()
 
 
+def public_name(user):
+    """The name other people see: only one they typed themselves, never made from the email address."""
+    return (user["display_name"] or "").strip() if user is not None and user["display_name"] else "Someone at home"
+
+
 def row_by_id(table, row_id):
     """get_by_id that returns None for a missing or malformed id (ids come from the browser)."""
     if not isinstance(row_id, str) or not row_id:

@@ -1,5 +1,100 @@
 allow_embedding: false
 db_schema:
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 220}
+      name: email
+      type: string
+    - admin_ui: {order: 2, width: 110}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 90}
+      name: amount
+      type: number
+    - admin_ui: {order: 4, width: 70}
+      name: currency
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: session
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: payment_intent
+      type: string
+    - admin_ui: {order: 7, width: 180}
+      name: created
+      type: datetime
+    - admin_ui: {order: 8, width: 180}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 9, width: 220}
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
+  ballots:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: kitchen
+      target: kitchens
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: code
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: keys
+      type: simpleObject
+    - admin_ui: {order: 3, width: 200}
+      name: picks
+      type: simpleObject
+    - admin_ui: {order: 4, width: 200}
+      name: created
+      type: datetime
+    - admin_ui: {order: 5, width: 200}
+      name: closed
+      type: bool
+    - admin_ui: {order: 6, width: 200}
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Ballots
+  sponsors:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: name
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: line
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: url
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: product
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: allergens
+      type: simpleObject
+    - admin_ui: {order: 5, width: 200}
+      name: recipes
+      type: simpleObject
+    - admin_ui: {order: 6, width: 200}
+      name: active
+      type: bool
+    - admin_ui: {order: 7, width: 200}
+      name: updated
+      type: datetime
+    indexes: []
+    server: full
+    title: Sponsors
   error_log:
     client: none
     columns:
@@ -158,6 +253,12 @@ db_schema:
         width: 200
       name: invite_code
       type: string
+    - admin_ui: {order: 11, width: 200}
+      name: locks
+      type: simpleObject
+    - admin_ui: {order: 12, width: 200}
+      name: stores
+      type: simpleObject
     indexes: []
     server: full
     title: Kitchens
@@ -312,6 +413,12 @@ db_schema:
       name: kitchen
       target: kitchens
       type: link_single
+    - admin_ui: {order: 10, width: 200}
+      name: trail
+      type: simpleObject
+    - admin_ui: {order: 11, width: 200}
+      name: saved
+      type: simpleObject
     indexes: []
     server: full
     title: Weeks
@@ -322,6 +429,8 @@ metadata:
 name: Topameal
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=234e003d48"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/topameal.json and run seo.py, not here) -->
     <link rel="canonical" href="https://topameal.com/">

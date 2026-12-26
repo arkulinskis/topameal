@@ -2,6 +2,7 @@
 
 Pure functions on plain data (no tables), so they are easy to test. Kitchen.py stores the results.
   kitchen  = {"people": 2, "nights": 4, "budget": 2, "avoid": [...], "never": [...]}
+             + "lock": [...] = the household's allergy lock (Allergens.py; Kitchen.lock_of joins everyone's)
   slot     = {"key": "tuscan_chicken", "cooked": None | "YYYY-MM-DD"}
 How Mom picks: toppers that share fresh ingredients (less waste, cheaper), different proteins and bases
 (variety), cheaper tiers unless treats are allowed, fewer dishes, and a little luck. She also leans towards toppers
@@ -14,6 +15,7 @@ import datetime as dt
 import math
 import random
 
+from . import Allergens as A
 from . import Recipes as R
 
 FRESH_DAYS = 14   # ingredients that keep less than this are the ones worth sharing between dinners
@@ -32,9 +34,20 @@ def ingredient_keys(t):
     return {k for k, _ in t["ing"]}
 
 
+def fits(t, kitchen):
+    """May this kitchen be offered this topper? The one gate: allergy lock, what they don't eat, budget, never again."""
+    return (t is not None and A.safe(t, kitchen.get("lock")) and t["key"] not in (kitchen.get("never") or ())
+            and R.is_allowed(t, kitchen.get("avoid"), kitchen.get("budget", 2)))
+
+
 def candidates(kitchen, exclude):
-    return [t for t in R.TOPPERS if t["key"] not in exclude
-            and R.is_allowed(t, kitchen.get("avoid"), kitchen.get("budget", 2))]
+    return [t for t in R.TOPPERS if t["key"] not in exclude and fits(t, kitchen)]
+
+
+def topper(key, lock=None):
+    """The topper as this kitchen cooks it (Allergens.adapt), None when it breaks the lock or doesn't exist."""
+    t = R.BY_KEY.get(key)
+    return A.adapt(t, lock) if t else None
 
 
 def score(t, chosen, budget, rng, have=(), loved=()):
@@ -58,13 +71,13 @@ def score(t, chosen, budget, rng, have=(), loved=()):
     return s
 
 
-def pick(n, kitchen, keep=(), exclude=(), soft_exclude=(), rng=None, have=(), loved=()):
+def pick(n, kitchen, keep=(), exclude=(), soft_exclude=(), rng=None, have=(), loved=(), most=MAX_NIGHTS):
     """Up to n topper keys: the `keep` ones first, then Mom's choices. `soft_exclude` (e.g. last week's
     toppers) is avoided unless there aren't enough others. `have`: grocery keys probably still at home;
     `loved`: the household's favourite topper keys (both only nudge the score)."""
     rng = rng or random.Random()
-    n = max(0, min(int(n), MAX_NIGHTS))
-    chosen = [R.BY_KEY[k] for k in keep if k in R.BY_KEY]
+    n = max(0, min(int(n), most))
+    chosen = [R.BY_KEY[k] for k in keep if k in R.BY_KEY and A.safe(R.BY_KEY[k], kitchen.get("lock"))]
     hard = set(exclude) | set(kitchen.get("never") or []) | {t["key"] for t in chosen}
     pool = candidates(kitchen, hard | set(soft_exclude))
     if len(pool) < n - len(chosen):
@@ -120,7 +133,7 @@ def leftovers(past, today):
     """What's probably still at home from earlier shops: {grocery key: 'YYYY-MM-DD' it was bought}.
     `past` = [(shopped date, grocery keys bought that week)], any order. Only "one" groceries count (a jar, a bunch,
     a bag: one covers a week, so some is usually left); "sum" groceries get used up. A grocery drops out once its
-    keep days have passed (shopped + keeps - 1 < today), so a 5-day bunch of parsley goes, a jar of curry paste stays.
+    keep days have passed (R.home_days: an opened jar counts from the shop day), so a 5-day bunch of parsley goes, a jar of curry paste stays.
     If a week ticked something that was probably still at home then, the older date stands: ticking it meant
     "I have it", not "I bought a new one", so its keep days don't start again."""
     bought = {}
@@ -130,18 +143,19 @@ def leftovers(past, today):
             if info is None or info[4] != "one":
                 continue
             prev = bought.get(g)
-            if prev is not None and prev + dt.timedelta(days=info[3] - 1) >= shopped:
+            if prev is not None and prev + dt.timedelta(days=R.home_days(g) - 1) >= shopped:
                 continue
             bought[g] = shopped
-    return {g: d.isoformat() for g, d in bought.items() if d + dt.timedelta(days=R.GROCERIES[g][3] - 1) >= today}
+    return {g: d.isoformat() for g, d in bought.items() if d + dt.timedelta(days=R.home_days(g) - 1) >= today}
 
 
-def shopping(keys, people, checked=(), home=None):
+def shopping(keys, people, checked=(), home=None, lock=None):
     """The merged list for these toppers, grouped by aisle in walking order. `checked`: ticks() dict or a list.
+    `lock`: the allergy lock (fresh garlic for the jar; a dinner that breaks it adds nothing).
     `home`: leftovers() of earlier weeks; those lines move to a last group, "Probably still at home", with `since`."""
     acc, order_seen = {}, []
     for key in keys:
-        t = R.BY_KEY.get(key)
+        t = topper(key, lock)
         if not t:
             continue
         for g, amount in t["ing"]:
@@ -221,13 +235,13 @@ def topper_card(t):
             "perishable": perishable_item(t), "tags": [x for x in t["tags"] if x in ("spicy", "nuts")]}
 
 
-def schedule(slots, today, shopped=None):
+def schedule(slots, today, shopped=None, lock=None):
     """Cards for the slots, with cook-by dates once shopped, and a freezer tip when a dinner is planned
     after its shopping would go off. Dinners are assumed one a day, in order, from today (or the shop day)."""
     out, pos = [], 0
     start = max(today, shopped) if shopped else today
     for s in slots:
-        t = R.BY_KEY.get(s["key"])
+        t = topper(s["key"], lock) or (R.BY_KEY.get(s["key"]) if s.get("cooked") else None)
         if not t:
             continue
         card = topper_card(t)
